@@ -1,0 +1,33 @@
+{
+  "slug": "maulid-ad-daybai",
+  "title": "Maulid-ad-Dayba’i",
+  "dek": "Maulid-ad-Dayba&#8217;i",
+  "category": "islam",
+  "section": "blog",
+  "tags": [
+    "Islamic"
+  ],
+  "author": "bhayushki",
+  "date": "2023-10-17",
+  "cover": {
+    "art": 3,
+    "alt": "Maulid-ad-Dayba’i"
+  },
+  "body": [
+    {
+      "type": "file",
+      "href": "/files/pdfs/mawlid-ad-daybai.pdf",
+      "name": "Mawlid-ad-Daybai"
+    }
+  ],
+  "media": [],
+  "files": [
+    {
+      "name": "Mawlid-ad-Daybai",
+      "href": "/files/pdfs/mawlid-ad-daybai.pdf",
+      "releaseAsset": "mawlid-ad-daybai.pdf",
+      "url": "https://github.com/bhayushki/bhayushki-blog/releases/download/pdfs/mawlid-ad-daybai.pdf"
+    }
+  ],
+  "updatedAt": "2026-12-10T21:05:42.717Z"
+}

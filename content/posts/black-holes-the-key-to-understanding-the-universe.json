@@ -1,0 +1,42 @@
+{
+  "slug": "black-holes-the-key-to-understanding-the-universe",
+  "title": "Black Holes: The Key to Understanding the Universe",
+  "dek": "ISBN NO. 978-0062936714",
+  "category": "books",
+  "section": "blog",
+  "tags": [
+    "Books",
+    "Physics",
+    "Reading",
+    "Teaching",
+    "Theory of Relativity",
+    "Universe"
+  ],
+  "author": "bhayushki",
+  "date": "2024-05-21",
+  "cover": {
+    "art": 4,
+    "alt": "Black Holes: The Key to Understanding the Universe"
+  },
+  "body": [
+    {
+      "type": "p",
+      "text": "ISBN NO. 978-0062936714"
+    },
+    {
+      "type": "file",
+      "href": "/files/pdfs/blackholes_thekeytounderstandingtheuniverse.pdf",
+      "name": "Black Holes_ The Key to Understanding the Universe"
+    }
+  ],
+  "media": [],
+  "files": [
+    {
+      "name": "Black Holes_ The Key to Understanding the Universe",
+      "href": "/files/pdfs/blackholes_thekeytounderstandingtheuniverse.pdf",
+      "releaseAsset": "blackholes_thekeytounderstandingtheuniverse.pdf",
+      "url": "https://github.com/bhayushki/bhayushki-blog/releases/download/pdfs/blackholes_thekeytounderstandingtheuniverse.pdf"
+    }
+  ],
+  "updatedAt": "2026-12-10T21:05:42.717Z"
+}

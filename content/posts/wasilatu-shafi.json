@@ -1,0 +1,33 @@
+{
+  "slug": "wasilatu-shafi",
+  "title": "Wasilatu-shafi",
+  "dek": "Wasilatu-shafi",
+  "category": "islam",
+  "section": "blog",
+  "tags": [
+    "Islamic"
+  ],
+  "author": "bhayushki",
+  "date": "2024-02-13",
+  "cover": {
+    "art": 1,
+    "alt": "Wasilatu-shafi"
+  },
+  "body": [
+    {
+      "type": "file",
+      "href": "/files/pdfs/wasilatu-shafi.pdf",
+      "name": "wasilatu-shafi"
+    }
+  ],
+  "media": [],
+  "files": [
+    {
+      "name": "wasilatu-shafi",
+      "href": "/files/pdfs/wasilatu-shafi.pdf",
+      "releaseAsset": "wasilatu-shafi.pdf",
+      "url": "https://github.com/bhayushki/bhayushki-blog/releases/download/pdfs/wasilatu-shafi.pdf"
+    }
+  ],
+  "updatedAt": "2026-12-10T21:05:42.717Z"
+}

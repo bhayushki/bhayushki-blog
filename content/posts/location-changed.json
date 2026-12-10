@@ -1,0 +1,32 @@
+{
+  "slug": "location-changed",
+  "title": "Location changed…",
+  "dek": "Most tiring day today. Spent 5½ hrs in a train and barely got 10 mins sleep 😴 . Tired and sleepy but it will be worth it. Came to Nairobi from Mombasa for Maulid.",
+  "category": "blog",
+  "section": "blog",
+  "tags": [
+    "Islamic",
+    "Motivation",
+    "Social",
+    "Socialism"
+  ],
+  "author": "bhayushki",
+  "date": "2023-10-21",
+  "cover": {
+    "art": 4,
+    "alt": "Location changed…"
+  },
+  "body": [
+    {
+      "type": "p",
+      "text": "Most tiring day today. Spent 5½ hrs in a train and barely got 10 mins sleep 😴 ."
+    },
+    {
+      "type": "p",
+      "text": "Tired and sleepy but it will be worth it. Came to Nairobi from Mombasa for Maulid."
+    }
+  ],
+  "media": [],
+  "files": [],
+  "updatedAt": "2026-12-10T21:05:42.717Z"
+}

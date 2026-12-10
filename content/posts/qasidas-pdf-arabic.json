@@ -1,0 +1,33 @@
+{
+  "slug": "qasidas-pdf-arabic",
+  "title": "Qasidas pdf Arabic",
+  "dek": "Qasidas pdf Arabic",
+  "category": "islam",
+  "section": "blog",
+  "tags": [
+    "Islamic"
+  ],
+  "author": "bhayushki",
+  "date": "2023-10-16",
+  "cover": {
+    "art": 1,
+    "alt": "Qasidas pdf Arabic"
+  },
+  "body": [
+    {
+      "type": "file",
+      "href": "/files/pdfs/qasaid.pdf",
+      "name": "qasaid"
+    }
+  ],
+  "media": [],
+  "files": [
+    {
+      "name": "qasaid",
+      "href": "/files/pdfs/qasaid.pdf",
+      "releaseAsset": "qasaid.pdf",
+      "url": "https://github.com/bhayushki/bhayushki-blog/releases/download/pdfs/qasaid.pdf"
+    }
+  ],
+  "updatedAt": "2026-12-10T21:05:42.717Z"
+}

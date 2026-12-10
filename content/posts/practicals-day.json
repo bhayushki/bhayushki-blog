@@ -1,0 +1,27 @@
+{
+  "slug": "practicals-day",
+  "title": "Practicals day…",
+  "dek": "Today was sooo hectic. Had a practical at 6.50am for chemistry (this was personal) then a biology one at 9am to 10.40a. Again we had a theory-practical chemistry from 10.40am to 12.25pm.",
+  "category": "school",
+  "section": "blog",
+  "tags": [
+    "A-Level",
+    "School",
+    "Stress"
+  ],
+  "author": "bhayushki",
+  "date": "2023-09-08",
+  "cover": {
+    "art": 1,
+    "alt": "Practicals day…"
+  },
+  "body": [
+    {
+      "type": "p",
+      "text": "Today was sooo hectic. Had a practical at 6.50am for chemistry (this was personal) then a biology one at 9am to 10.40a. Again we had a theory-practical chemistry from 10.40am to 12.25pm."
+    }
+  ],
+  "media": [],
+  "files": [],
+  "updatedAt": "2026-12-10T21:05:42.717Z"
+}

@@ -1,0 +1,28 @@
+{
+  "slug": "ya-rabana-tarafna",
+  "title": "Ya Rabana Tarafna",
+  "dek": "Ya Rabana Tarafna",
+  "category": "islam",
+  "section": "blog",
+  "tags": [
+    "Islamic"
+  ],
+  "author": "bhayushki",
+  "date": "2023-10-08",
+  "cover": {
+    "src": "/uploads/2023/10/img-20231008-wa0002.jpg",
+    "alt": "Ya Rabana Tarafna"
+  },
+  "body": [
+    {
+      "type": "image",
+      "cover": {
+        "src": "/uploads/2023/10/img-20231008-wa0002.jpg",
+        "alt": "Ya Rabana Tarafna"
+      }
+    }
+  ],
+  "media": [],
+  "files": [],
+  "updatedAt": "2026-12-10T21:05:42.717Z"
+}

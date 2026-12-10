@@ -1,0 +1,40 @@
+{
+  "slug": "motivation-for-the-day",
+  "title": "Motivation for the day.",
+  "dek": "Winning is not necessarily finishing first but finishing well, to the best of your God-given abilities. Let this guide you over every event and/or moment.",
+  "category": "blog",
+  "section": "blog",
+  "tags": [
+    "Motivation"
+  ],
+  "author": "bhayushki",
+  "date": "2025-07-06",
+  "cover": {
+    "src": "/uploads/2025/07/img_20250519_233855_9367680419258852729738.jpg",
+    "alt": "Motivation for the day."
+  },
+  "body": [
+    {
+      "type": "p",
+      "text": "Winning is not necessarily finishing first but finishing well, to the best of your God-given abilities."
+    },
+    {
+      "type": "image",
+      "cover": {
+        "src": "/uploads/2025/07/img_20250519_233855_9367680419258852729738.jpg",
+        "alt": "Motivation for the day."
+      }
+    },
+    {
+      "type": "p",
+      "text": "Let this guide you over every event and/or moment."
+    },
+    {
+      "type": "audio",
+      "src": "https://youtu.be/X4nGU4DZUwE?si=mdEGQCZnSJC4T0BW"
+    }
+  ],
+  "media": [],
+  "files": [],
+  "updatedAt": "2026-12-10T21:05:42.717Z"
+}
