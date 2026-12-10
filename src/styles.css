@@ -1,0 +1,507 @@
+@import 'tailwindcss';
+
+/*
+  Design tokens.
+
+  Raw values live in two blocks below: light (the default, `:root`) and dark
+  (`[data-theme='dark']`). `@theme inline` maps them onto Tailwind utilities
+  (`bg-bg`, `text-ink`, `ring-line`...), so a utility always reads the token
+  of the nearest themed ancestor. That is what makes the dark-mode swap total
+  and lets the style guide render a dark preview inside a light page.
+
+  The look is night-first: a near-black canvas, a dark-blue-to-black haze, a
+  blue brand gradient, glass panels, glowing hairline rules and large soft
+  radii. Light is the same system on cool paper.
+*/
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f8faff;
+  --elevated: #ffffff;
+  --surface: #eff4fc;
+  --surface-2: #e3ebf9;
+  --ink: #0b1220;
+  --ink-2: #1c2a44;
+  --ink-3: #4c5b73;
+  --prose: #2b3a52;
+  --muted: #5a6a82;
+  --faint: #6b7c95;
+  --line: #e2e9f4;
+  --line-strong: #cfdbec;
+  --brand: #1d4ed8;
+  --brand-hover: #1e40af;
+  --on-brand: #ffffff;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #e6efff;
+  --tip: #0d7a54;
+  --tip-soft: #e8f6ef;
+  --warn: #a14a05;
+  --warn-soft: #fdf3e3;
+  --danger: #c0362c;
+  --danger-soft: #fdecea;
+  --code: #060a13;
+  --scrim: rgb(11 18 32 / 0.42);
+  --nav-bg: rgb(248 250 255 / 0.72);
+  --shadow-color: 11 18 32;
+  --bg-top: #e8f0ff;
+  --bg-deep: #f8faff;
+  --glow-a: 37 99 235;
+  --glow-b: 96 165 250;
+  --glow-c: 30 64 175;
+  --aurora-1: rgb(37 99 235 / 0.12);
+  --aurora-2: rgb(30 64 175 / 0.1);
+  --aurora-3: rgb(2 6 23 / 0.04);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #05070d;
+  --elevated: #0a101c;
+  --surface: #080d17;
+  --surface-2: #101a2e;
+  --ink: #f1f5ff;
+  --ink-2: #d6e0f2;
+  --ink-3: #9baccb;
+  --prose: #c6d3e8;
+  --muted: #9baccb;
+  --faint: #8294b3;
+  --line: #16213a;
+  --line-strong: #22314d;
+  --brand: #2563eb;
+  --brand-hover: #3b82f6;
+  --on-brand: #ffffff;
+  --accent: #7aa8ff;
+  --accent-hover: #a8c6ff;
+  --accent-soft: #0b1a33;
+  --tip: #34d399;
+  --tip-soft: #06281f;
+  --warn: #fbbf24;
+  --warn-soft: #2a1f06;
+  --danger: #fb7185;
+  --danger-soft: #33101a;
+  --code: #03060c;
+  --scrim: rgb(1 3 8 / 0.74);
+  --nav-bg: rgb(5 7 13 / 0.7);
+  --shadow-color: 0 0 0;
+  --bg-top: #0a1a38;
+  --bg-deep: #000000;
+  --glow-a: 37 99 235;
+  --glow-b: 96 165 250;
+  --glow-c: 30 64 175;
+  --aurora-1: rgb(37 99 235 / 0.3);
+  --aurora-2: rgb(29 78 216 / 0.22);
+  --aurora-3: rgb(2 6 23 / 0);
+}
+
+/* Shared gradients. Same in both themes, so they live on :root. */
+:root {
+  --grad-brand: linear-gradient(100deg, #1e40af 0%, #2563eb 45%, #93c5fd 100%);
+  /* Filled actions run from deep navy, through blue, into black. */
+  --grad-action: linear-gradient(100deg, #0a1f56 0%, #1d4ed8 50%, #05070d 100%);
+  --grad-text: linear-gradient(180deg, var(--ink) 10%, color-mix(in oklab, var(--accent) 70%, var(--ink)) 145%);
+  --grad-rule: linear-gradient(90deg, rgb(var(--glow-a) / 0.9), rgb(var(--glow-b) / 0.55) 55%, rgb(var(--glow-b) / 0.1));
+}
+
+@theme inline {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --color-bg: var(--bg);
+  --color-elevated: var(--elevated);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-prose: var(--prose);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-on-brand: var(--on-brand);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-tip: var(--tip);
+  --color-tip-soft: var(--tip-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-code: var(--code);
+  --color-scrim: var(--scrim);
+
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-media: 20px;
+  --radius-dialog: 26px;
+
+  --shadow-card: 0 1px 2px rgb(var(--shadow-color) / 0.3), 0 18px 46px -26px rgb(var(--shadow-color) / 0.7);
+  --shadow-pop: 0 32px 90px -20px rgb(var(--shadow-color) / 0.75), 0 2px 8px rgb(var(--shadow-color) / 0.35);
+  --shadow-nav: 0 18px 40px -28px rgb(var(--shadow-color) / 0.9);
+  --shadow-player: 0 -20px 60px -24px rgb(var(--shadow-color) / 0.9);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --animate-fade-up: fade-up 0.6s var(--ease-out-soft) both;
+  --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
+  --animate-eq: eq 0.9s ease-in-out infinite alternate;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  @keyframes eq {
+    from { transform: scaleY(0.3); }
+    to { transform: scaleY(1); }
+  }
+}
+
+/* Slow drift for the aurora haze and the newsletter band. */
+@keyframes drift {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); }
+  to { transform: translate3d(3%, 2%, 0) scale(1.08); }
+}
+
+/* Motion durations (plain vars; Tailwind has no duration namespace). Mirrored in src/lib/motion.ts. */
+:root {
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 450ms;
+  --dur-slower: 900ms;
+}
+
+/*
+  States the style guide can force with data-force="hover|active|focus", so
+  every state of a component is visible at once. Real pointer/keyboard
+  behaviour is unchanged.
+*/
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-force~='hover'] {
+    @slot;
+  }
+}
+@custom-variant active (&:active, &[data-force~='active']);
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 96px;
+    scrollbar-color: color-mix(in oklab, var(--brand) 70%, transparent) var(--bg);
+  }
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    transition: background-color var(--dur-base) ease;
+  }
+  /* Fixed aurora haze behind the whole site. A layer, not a background image,
+     so it never tiles or tears at the edges on scroll. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: -10%;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(42% 42% at 14% 6%, var(--aurora-1), transparent 70%),
+      radial-gradient(38% 36% at 92% 0%, var(--aurora-2), transparent 70%),
+      radial-gradient(48% 42% at 55% 104%, var(--aurora-3), transparent 70%),
+      linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 55%, var(--bg-deep) 100%);
+    animation: drift 26s ease-in-out infinite alternate;
+  }
+  /* Faint film grain, so the large dark fields do not band. Dark only. */
+  [data-theme='dark'] body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  #root {
+    position: relative;
+    z-index: 1;
+  }
+  ::selection {
+    background: rgb(var(--glow-a) / 0.45);
+    color: #ffffff;
+  }
+  [data-theme='light'] ::selection {
+    color: var(--ink);
+    background: rgb(var(--glow-a) / 0.22);
+  }
+  :focus-visible,
+  [data-force~='focus'] {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  /* Room for the sticky podcast mini player. */
+  body[data-player='open'] {
+    padding-bottom: 84px;
+  }
+  @media (pointer: fine) {
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+    ::-webkit-scrollbar-thumb {
+      border: 3px solid var(--bg);
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--brand), #0a1f56);
+    }
+  }
+}
+
+/* Animated underline for titles: grows from the left on hover of the link or its .group. */
+@utility title-link {
+  background-image: linear-gradient(90deg, var(--brand), #93c5fd);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% var(--ul, 1.5px);
+  transition: background-size 0.45s var(--ease-out-soft);
+  .group:hover &,
+  .group:focus-visible &,
+  .group[data-force~='hover'] &,
+  &:hover {
+    background-size: 100% var(--ul, 1.5px);
+  }
+}
+
+/* Image that zooms slowly when its .group is hovered. Parent must clip. */
+@utility zoom-media {
+  transition: transform 0.9s var(--ease-out-soft);
+  .group:hover &,
+  .group[data-force~='hover'] & {
+    transform: scale(1.045);
+  }
+}
+
+/* Grows an inline link's tap target to >= 40px tall without moving the layout. */
+@utility hit-y {
+  display: inline-block;
+  padding-block: 11px;
+  margin-block: -11px;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Display type with a soft top-down sheen. */
+@utility text-lift {
+  background-image: var(--grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Bright blue display type, for numbers and small flourishes. */
+@utility text-aurora {
+  background-image: linear-gradient(100deg, #eaf2ff 0%, #93c5fd 50%, #3b82f6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+[data-theme='light'] .text-aurora {
+  background-image: linear-gradient(100deg, #1d4ed8 0%, #0b2559 100%);
+}
+
+/* Gradient hairline under a section heading. */
+@utility rule-gradient {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 1px;
+    pointer-events: none;
+    background-image: var(--grad-rule);
+  }
+}
+
+/* Primary action: gradient fill that slides on hover, with a coloured glow. */
+.btn-primary {
+  background-image: var(--grad-action);
+  background-size: 180% 100%;
+  background-position: 0% 50%;
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 12px 32px -14px rgb(var(--glow-a) / 0.9);
+  transition: background-position 0.5s var(--ease-out-soft), box-shadow 0.3s ease, transform 0.2s ease;
+}
+.btn-primary:hover {
+  background-position: 100% 50%;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 18px 44px -14px rgb(var(--glow-a) / 1);
+}
+
+/* Selected filter pill. */
+.chip-active {
+  background-image: var(--grad-action);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 8px 24px -12px rgb(var(--glow-a) / 0.9);
+}
+
+/* Post covers pick up a blue halo and a hairline when their .group is hovered. */
+.cover {
+  transition: box-shadow 0.5s var(--ease-out-soft), filter 0.5s var(--ease-out-soft);
+}
+.group:hover .cover,
+.group[data-force~='hover'] .cover {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 0 0 1px rgb(var(--glow-a) / 0.45),
+    0 30px 80px -30px rgb(var(--glow-a) / 0.75);
+}
+
+/* Thin luminous line under the sticky nav. */
+.site-nav::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+  background-image: linear-gradient(90deg, transparent, rgb(var(--glow-a) / 0.7) 30%, rgb(var(--glow-b) / 0.6) 70%, transparent);
+}
+
+/* Poster frame around the lead story. */
+.hero-frame {
+  padding: 1px;
+  border-radius: calc(var(--radius-media) + 1px);
+  background-image: linear-gradient(135deg, rgb(var(--glow-a) / 0.95), rgb(var(--glow-b) / 0.5) 45%, rgb(255 255 255 / 0.06) 70%, rgb(2 6 23 / 0.9));
+  box-shadow: 0 60px 160px -60px rgb(var(--glow-a) / 0.8);
+}
+
+/* Gradient aurora band (newsletter). */
+.band-aurora {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background:
+    radial-gradient(120% 150% at 0% 0%, #1d4ed8 0%, transparent 58%),
+    radial-gradient(90% 120% at 100% 8%, #1e3a8a 0%, transparent 55%),
+    radial-gradient(120% 160% at 65% 130%, #030712 0%, transparent 62%),
+    #050b18;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 50px 130px -60px rgb(var(--glow-a) / 0.9);
+}
+.band-aurora::before {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(30% 30% at 30% 40%, rgb(var(--glow-b) / 0.3), transparent 70%),
+    radial-gradient(26% 26% at 70% 60%, rgb(var(--glow-a) / 0.35), transparent 70%);
+  animation: drift 18s ease-in-out infinite alternate;
+}
+
+/* Light line above the footer. */
+.site-footer {
+  position: relative;
+}
+.site-footer::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: -1px;
+  height: 1px;
+  background-image: linear-gradient(90deg, transparent, rgb(var(--glow-a) / 0.55), rgb(var(--glow-b) / 0.45), transparent);
+}
+
+/* Long-form article text. */
+.prose-body p {
+  font-size: 18px;
+  line-height: 1.75;
+  color: var(--prose);
+}
+.prose-body strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.prose-body :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--surface-2);
+  border-radius: 6px;
+  padding: 0.12em 0.4em;
+}
+.prose-body a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Progress fills glow. */
+[role='progressbar'] > div {
+  background-image: var(--grad-brand);
+}
+
+/* Range input used by the players: a thin track, the fill is a background gradient. */
+.range {
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--brand);
+  box-shadow: 0 0 0 3px var(--elevated), 0 0 18px rgb(var(--glow-a) / 0.8);
+}
+.range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "blog",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-09-29",
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bhayushki-blog",
+      "database_id": "1b97c8a0-1aed-4682-8d45-9c701c34af5d"
+    }
+  ],
+  "vars": {
+    // The PDFs are release assets in the public code repository.
+    "PDF_BASE": "https://github.com/bhayushki/bhayushki-blog/releases/download/pdfs"
+  }
+}

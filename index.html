@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#05070d" />
+    <title>Bhayushki Bachelani</title>
+    <meta name="description" content="An athlete and a computer nerd. I write about swimming, faith, school and the books I read." />
+    <!-- Share-card tags. The Worker rewrites these per URL; src/lib/meta.ts keeps them current client-side. -->
+    <meta property="og:site_name" content="Bhayushki Bachelani" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Bhayushki Bachelani" />
+    <meta property="og:description" content="An athlete and a computer nerd. I write about swimming, faith, school and the books I read." />
+    <meta property="og:image" content="/images/portrait.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" type="application/rss+xml" title="Bhayushki Bachelani" href="/rss.xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Apply the saved theme before first paint, so dark never flashes white.
+      // The site is night-first: with no saved choice, it starts dark.
+      try {
+        var t = JSON.parse(localStorage.getItem('contenthub:theme'))
+        if (t !== 'light' && t !== 'dark') t = 'dark'
+        document.documentElement.dataset.theme = t
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
