@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "bun test tests",
+    "test:github:image": "GITHUB_LIVE_TEST=1 bun test tests/github-image.live.test.ts",
     "db:create": "wrangler d1 create bhayushki-blog",
     "db:seed": "wrangler d1 execute bhayushki-blog --local --file=migrations/0001_init.sql && wrangler d1 execute bhayushki-blog --local --file=migrations/0002_seed.sql",
     "db:migrate": "wrangler d1 migrations apply bhayushki-blog --remote",
