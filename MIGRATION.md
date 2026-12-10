@@ -22,12 +22,15 @@ text, so it was not imported.
 
 ## Where the content lives
 
-Two copies, on purpose:
+Three copies, on purpose:
 
 1. **`src/wordpress.ts`** is the archive bundled with the site. It is the
    fallback when no database is connected, and the seed data for a new one.
 2. **D1** is the live copy. The Worker creates its tables and seeds the
-   archive on the first request. After that, edits in `/admin` change D1 only.
+   archive on the first request. After that, edits in `/admin` change D1 and
+   add a GitHub commit.
+3. **GitHub** is the public archive. Every publish writes the post entry, the
+   index and any uploaded images to `content/` in the repository.
 
 `scripts/import-wordpress.py` rebuilds both `src/wordpress.ts` and
 `migrations/0002_seed.sql` from the WordPress.com public API. It is safe to
@@ -88,6 +91,9 @@ bunx wrangler d1 create bhayushki-blog
 # 3. Put the D1 id in wrangler.jsonc (database_id), then:
 bunx wrangler d1 migrations apply bhayushki-blog --remote
 bunx wrangler deploy
+
+# 4. Add the GitHub archive token (paste it when asked), before the first post
+bunx wrangler secret put GITHUB_TOKEN
 ```
 
 `wrangler deploy` prints the live URL (`https://blog.<account>.workers.dev`).
@@ -140,8 +146,9 @@ uploaded images (`content/media/<id>.<ext>`). Existing imported images stay in
 PDF links in `files`.
 
 Set `GITHUB_TOKEN` as a Worker secret before you publish. It needs Contents:
-Read and write on the repository. Without it, posts still save to D1 but the
-editor says "GitHub not connected".
+Read and write on the repository. Publishing stops with an error if the secret
+is missing, so a post is never saved without its GitHub copy. For local
+publishing, put the token in `.dev.vars` (ignored by git).
 
 ## Images in D1
 

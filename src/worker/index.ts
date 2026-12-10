@@ -262,6 +262,10 @@ app.post('/api/admin/posts', async (c) => {
   const editing = existing.some((p) => p.slug === post.slug)
   const posts = [post, ...existing.filter((p) => p.slug !== post.slug)]
 
+  if (!githubConfig(c.env)) {
+    return c.json({ error: 'GitHub is not connected. Add the GITHUB_TOKEN secret before publishing.' }, 503)
+  }
+
   let github: GitHubSync
   try {
     github = await syncPostToGitHub(c.env, post, posts, editing)
@@ -280,6 +284,10 @@ app.delete('/api/admin/posts/:slug', async (c) => {
   const existing = await allPosts(c.env.DB!)
   if (!existing.some((p) => p.slug === slug)) return c.json({ error: 'That post does not exist.' }, 404)
   const remaining = existing.filter((p) => p.slug !== slug)
+
+  if (!githubConfig(c.env)) {
+    return c.json({ error: 'GitHub is not connected. Add the GITHUB_TOKEN secret before deleting.' }, 503)
+  }
 
   let github: GitHubSync
   try {

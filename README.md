@@ -24,7 +24,7 @@ bun run typecheck
 bun run build
 bun run db:create  # create the production D1 database (needs wrangler login)
 bun run db:seed    # apply the schema and seed locally
-bun run github:export  # copy the D1 posts to GitHub (needs the tokens below)
+bun run github:export  # copy D1 to GitHub (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, GITHUB_TOKEN)
 ```
 
 PDFs live in GitHub Releases; set `PDF_BASE` in `wrangler.jsonc` to the
@@ -49,8 +49,9 @@ bunx wrangler secret put GITHUB_TOKEN
 ```
 
 The token needs **Contents: Read and write** on the repository. The owner,
-repository and branch are in `wrangler.jsonc`. Without the secret, a publish
-still saves to D1 and the editor says “GitHub not connected”.
+repository and branch are in `wrangler.jsonc`. Publishing needs the secret:
+without it, the editor stops with an error and D1 is not changed. For local
+publishing, put the token in `.dev.vars` (ignored by git).
 
 PDFs stay in the `pdfs` release because git blocks files over 100 MB. The post
 entry lists their release links in `files`.
