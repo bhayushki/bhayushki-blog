@@ -13,6 +13,11 @@ export interface Env {
   DB?: D1Database
   /** Public folder that holds the PDFs (GitHub Releases, for example). */
   PDF_BASE?: string
+  /** GitHub archive. GITHUB_TOKEN is a secret; the rest are plain vars. */
+  GITHUB_TOKEN?: string
+  GITHUB_OWNER?: string
+  GITHUB_REPO?: string
+  GITHUB_BRANCH?: string
 }
 
 export interface AdminRow {

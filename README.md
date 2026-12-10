@@ -11,7 +11,8 @@ for what moved, how to run it, and how to deploy it with Cloudflare D1.
 - React 19, React Router, Vite, Tailwind CSS 4
 - Hono in a Cloudflare Worker (`src/worker`)
 - D1 for posts, admins and sessions
-- Images uploaded in the editor are stored in D1 (`/media/…`)
+- GitHub archive for every published post and its uploaded images
+- Images uploaded in the editor are stored in D1 (`/media/…`) and copied to GitHub on publish
 - Content is typed data (`src/data.ts`, `src/wordpress.ts`), not MDX
 
 ## Commands
@@ -23,10 +24,36 @@ bun run typecheck
 bun run build
 bun run db:create  # create the production D1 database (needs wrangler login)
 bun run db:seed    # apply the schema and seed locally
+bun run github:export  # copy the D1 posts to GitHub (needs the tokens below)
 ```
 
 PDFs live in GitHub Releases; set `PDF_BASE` in `wrangler.jsonc` to the
-release folder. Editor images are stored in D1 and need no extra service.
+release folder. Editor images are stored in D1 and copied to GitHub when the
+post is published.
+
+## GitHub archive
+
+A publish writes one atomic commit to `bhayushki/bhayushki-blog`:
+
+- `content/posts/<slug>.json` — the post entry
+- `content/index.json` — the post list
+- `content/media/<id>.<ext>` — images uploaded in the editor
+
+The live site still reads D1, so it updates at once. If the GitHub commit
+fails, the publish fails and D1 is not changed; the editor shows the error.
+
+Set the token as a Worker secret before publishing:
+
+```bash
+bunx wrangler secret put GITHUB_TOKEN
+```
+
+The token needs **Contents: Read and write** on the repository. The owner,
+repository and branch are in `wrangler.jsonc`. Without the secret, a publish
+still saves to D1 and the editor says “GitHub not connected”.
+
+PDFs stay in the `pdfs` release because git blocks files over 100 MB. The post
+entry lists their release links in `files`.
 
 ## Layout
 
@@ -34,7 +61,7 @@ release folder. Editor images are stored in D1 and need no extra service.
 - `src/wordpress.ts` — the imported archive (generated)
 - `src/pages` — home, blog, article, topic, tag, author, saved, admin
 - `src/components` — cards, covers, article blocks, navigation, dialogs
-- `src/worker` — posts API, image upload, RSS, sitemap, share cards
+- `src/worker` — posts API, image upload, GitHub archive, RSS, sitemap, share cards
 - `migrations` — D1 schema and seed data
 - `scripts/import-wordpress.py` — rebuilds the archive from WordPress
 

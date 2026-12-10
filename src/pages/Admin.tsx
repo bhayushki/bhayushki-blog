@@ -265,9 +265,9 @@ function PostsPanel({ posts, onNew, onEdit, onChanged }: { posts: Post[]; onNew:
   const remove = async (post: Post) => {
     setBusy(post.slug)
     try {
-      await api.deletePost(post.slug)
+      const result = await api.deletePost(post.slug)
       await onChanged()
-      toast('Post deleted')
+      toast(result.github?.synced ? 'Post deleted and removed from GitHub' : 'Post deleted')
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Could not delete the post.')
     } finally {
@@ -280,7 +280,7 @@ function PostsPanel({ posts, onNew, onEdit, onChanged }: { posts: Post[]; onNew:
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-[540px] text-[15px] leading-relaxed text-muted">
-          Publish a post and it appears on the blog, topic and tag pages, search and the home page. Everything is saved in the site database.
+          Publish a post and it appears on the blog, topic and tag pages, search and the home page. Every publish also saves the post and its images to GitHub.
         </p>
         <Button onClick={onNew}>
           <Plus className="size-4" /> New post
@@ -418,9 +418,10 @@ function Editor({ post, posts, onClose, onSaved }: { post: Post | 'new'; posts: 
     }
     setBusy(true)
     try {
-      await api.savePost(nextPost)
+      const result = await api.savePost(nextPost)
       await onSaved()
-      toast(editing ? 'Post updated' : 'Post published')
+      const saved = result.github?.synced ? ' and copied to GitHub' : ' (GitHub not connected)'
+      toast(`${editing ? 'Post updated' : 'Post published'}${saved}`)
       onClose()
     } catch (err) {
       setErrors({ form: err instanceof Error ? err.message : 'Could not save the post.' })

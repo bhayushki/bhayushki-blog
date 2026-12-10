@@ -35,6 +35,7 @@ import {
   type AdminRow,
   type Env,
 } from './db'
+import { githubConfig, syncDeleteToGitHub, syncPostToGitHub, type GitHubSync } from './github'
 
 // The Worker in front of the static site. Posts, accounts and sessions live in
 // D1; feeds, the sitemap and per-URL share cards read the same rows. Without a
@@ -77,7 +78,7 @@ app.use('*', async (c, next) => {
   await next()
 })
 
-app.get('/api/health', (c) => c.json({ ok: true, db: !!c.env.DB }))
+app.get('/api/health', (c) => c.json({ ok: true, db: !!c.env.DB, github: !!githubConfig(c.env) }))
 
 // ---------------------------------------------------------------------------
 // Public posts
@@ -226,9 +227,9 @@ function validPost(value: unknown): value is Post {
   )
 }
 
-// Images for new posts are stored in D1 (free plan, no card) and served back
-// from /media/…. The browser shrinks big photos before the upload, because a
-// D1 row holds at most 2 MB.
+// Images for new posts are stored in D1 (free plan, no card), served back
+// from /media/… and copied to GitHub when the post is published. The browser
+// shrinks big photos before the upload, because a D1 row holds at most 2 MB.
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']
 const IMAGE_MAX = 1_800_000
 
@@ -251,19 +252,44 @@ app.post('/api/admin/posts', async (c) => {
   if (!admin) return c.json({ error: 'Sign in first.' }, 401)
   const body = await c.req.json<{ post?: unknown }>().catch(() => null)
   if (!validPost(body?.post)) return c.json({ error: 'Check the title, slug, date and body.' }, 400)
-  await savePost(c.env.DB!, {
+
+  const post: Post = {
     ...body.post,
     tags: body.post.tags.map((t) => t.trim()).filter(Boolean).slice(0, 12),
     section: 'blog',
-  })
-  return c.json({ post: body.post })
+  }
+  const existing = await allPosts(c.env.DB!)
+  const editing = existing.some((p) => p.slug === post.slug)
+  const posts = [post, ...existing.filter((p) => p.slug !== post.slug)]
+
+  let github: GitHubSync
+  try {
+    github = await syncPostToGitHub(c.env, post, posts, editing)
+  } catch (error) {
+    return c.json({ error: error instanceof Error ? error.message : 'Could not save the post to GitHub.' }, 502)
+  }
+
+  await savePost(c.env.DB!, post)
+  return c.json({ post, github })
 })
 
 app.delete('/api/admin/posts/:slug', async (c) => {
   const admin = await requireAdmin(c)
   if (!admin) return c.json({ error: 'Sign in first.' }, 401)
-  await removePost(c.env.DB!, c.req.param('slug'))
-  return c.json({ ok: true })
+  const slug = c.req.param('slug')
+  const existing = await allPosts(c.env.DB!)
+  if (!existing.some((p) => p.slug === slug)) return c.json({ error: 'That post does not exist.' }, 404)
+  const remaining = existing.filter((p) => p.slug !== slug)
+
+  let github: GitHubSync
+  try {
+    github = await syncDeleteToGitHub(c.env, slug, remaining)
+  } catch (error) {
+    return c.json({ error: error instanceof Error ? error.message : 'Could not remove the post from GitHub.' }, 502)
+  }
+
+  await removePost(c.env.DB!, slug)
+  return c.json({ ok: true, github })
 })
 
 // Unknown API paths answer with JSON, never with the app's HTML shell.

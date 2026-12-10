@@ -18,6 +18,10 @@
   ],
   "vars": {
     // The PDFs are release assets in the public code repository.
-    "PDF_BASE": "https://github.com/bhayushki/bhayushki-blog/releases/download/pdfs"
+    "PDF_BASE": "https://github.com/bhayushki/bhayushki-blog/releases/download/pdfs",
+    // Every publish also writes the post and its images to this repository.
+    "GITHUB_OWNER": "bhayushki",
+    "GITHUB_REPO": "bhayushki-blog",
+    "GITHUB_BRANCH": "main"
   }
 }

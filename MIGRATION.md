@@ -131,16 +131,29 @@ The PDFs are release assets in the public repository
 blocks files over 100 MB, and the largest PDF is 452 MB. The local copies are
 in `tmp/pdfs/` (not in git).
 
+## GitHub archive
+
+Publishing writes one commit to `bhayushki/bhayushki-blog` with the post entry
+(`content/posts/<slug>.json`), the index (`content/index.json`) and any
+uploaded images (`content/media/<id>.<ext>`). Existing imported images stay in
+`public/uploads`; the PDFs stay in the `pdfs` release. The post entry lists the
+PDF links in `files`.
+
+Set `GITHUB_TOKEN` as a Worker secret before you publish. It needs Contents:
+Read and write on the repository. Without it, posts still save to D1 but the
+editor says "GitHub not connected".
+
 ## Images in D1
 
 "Add image" in the editor uploads a JPG, PNG, WebP, GIF or AVIF file and adds
 `![description](…)` to the body. "Upload cover" does the same for the cover.
 
 The image is stored in the `media` table in D1 and served from `/media/<id>`
-with a one-year cache header. D1 holds at most 2 MB per row, so the browser
-redraws any photo larger than 1.2 MB at 1600 px before upload. The free plan
-has 500 MB per database; a few hundred KB per picture leaves room for
-thousands of images.
+with a one-year cache header. When the post is published, the Worker copies
+the image to `content/media/<id>.<ext>` in GitHub and lists it in the post
+entry. D1 holds at most 2 MB per row, so the browser redraws any photo larger
+than 1.2 MB at 1600 px before upload. The free plan has 500 MB per database;
+a few hundred KB per picture leaves room for thousands of images.
 
 ## Images
 

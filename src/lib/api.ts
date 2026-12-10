@@ -19,6 +19,12 @@ export interface Me {
   admin: PublicAdmin | null
 }
 
+export interface GitHubSync {
+  enabled: boolean
+  synced: boolean
+  commit?: string
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(path, {
     credentials: 'same-origin',
@@ -47,11 +53,13 @@ export const api = {
   team: () => request<{ admins: PublicAdmin[] }>('/api/team'),
   updateAdmin: (id: string, patch: { username?: string; email?: string; password?: string }) =>
     request<{ admins: PublicAdmin[] }>(`/api/team/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
-  savePost: (post: Post) => request<{ post: Post }>('/api/admin/posts', { method: 'POST', body: JSON.stringify({ post }) }),
+  savePost: (post: Post) =>
+    request<{ post: Post; github?: GitHubSync }>('/api/admin/posts', { method: 'POST', body: JSON.stringify({ post }) }),
   uploadImage: (file: File) => {
     const form = new FormData()
     form.append('file', file)
     return request<{ url: string }>('/api/media', { method: 'POST', body: form })
   },
-  deletePost: (slug: string) => request<{ ok: true }>(`/api/admin/posts/${encodeURIComponent(slug)}`, { method: 'DELETE' }),
+  deletePost: (slug: string) =>
+    request<{ ok: true; github?: GitHubSync }>(`/api/admin/posts/${encodeURIComponent(slug)}`, { method: 'DELETE' }),
 }

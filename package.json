@@ -11,7 +11,8 @@
     "test": "bun test tests",
     "db:create": "wrangler d1 create bhayushki-blog",
     "db:seed": "wrangler d1 execute bhayushki-blog --local --file=migrations/0001_init.sql && wrangler d1 execute bhayushki-blog --local --file=migrations/0002_seed.sql",
-    "db:migrate": "wrangler d1 migrations apply bhayushki-blog --remote"
+    "db:migrate": "wrangler d1 migrations apply bhayushki-blog --remote",
+    "github:export": "bun scripts/export-github.mjs"
   },
   "dependencies": {
     "hono": "^4.13.0",
