@@ -1,0 +1,136 @@
+$ bun scripts/deploy-preflight.mjs
+Bhayushki blog deployment preflight
+This script does not deploy and does not write remote data.
+
+PASS  Archive index — 27 posts
+PASS  Archive post files — 27 files
+PASS  Imported images — 13 files in public/uploads
+PASS  Local PDFs — 11 files, 547 MB total, largest 453 MB
+PASS  PDF links in posts — 11 links
+PASS  GitHub media — 0 editor images; imported images stay in public/uploads
+PASS  Config: Worker name
+PASS  Config: Worker entry
+PASS  Config: Assets binding
+PASS  Config: D1 database
+PASS  Config: D1 database id
+PASS  Config: GitHub owner
+PASS  Config: GitHub repo
+PASS  Config: GitHub branch
+PASS  Config: PDF base
+PASS  Config: token is not in wrangler.jsonc
+WARN  Custom domain config — present; check the ordered rollout
+PASS  Private paths not tracked
+PASS  .dev.vars is ignored
+PASS  Git tree clean
+PASS  Git remote — https://github.com/bhayushki/bhayushki-blog.git
+PASS  Personal email scan — no personal email in public content, source or docs
+PASS  Pre-deploy backup — bhayushki-blog-2026-12-10.sql
+PASS  CLOUDFLARE_API_TOKEN is set — value not shown
+PASS  CLOUDFLARE_ACCOUNT_ID is set — value not shown
+PASS  GITHUB_TOKEN is set — value not shown
+
+> Typecheck
+$ tsc --noEmit
+PASS  Typecheck
+
+> Tests
+bun test v1.3.14 (0d9b296a)
+
+tests/github-image.live.test.ts:
+(skip) commits a small image and reads the same bytes back
+
+tests/admin.test.ts:
+(pass) the owner can read the team [1.05ms]
+(pass) an admin cannot read the team [0.59ms]
+(pass) an admin cannot edit another account [10.68ms]
+(pass) an admin can edit their own account, and gets only that account back [1.40ms]
+(pass) a self password change ends the other sessions and keeps the current one [36.55ms]
+(pass) the owner changing another password ends all sessions for that account [18.67ms]
+
+tests/github.test.ts:
+(pass) collects the uploaded images and the PDF files used by a post [0.64ms]
+(pass) builds a post entry with GitHub image and release links [0.58ms]
+(pass) builds a date-sorted index that points at each post file [1.46ms]
+(pass) maps image types to safe file extensions [0.17ms]
+
+tests/api.test.ts:
+(pass) the bundled WordPress archive is served when no database is connected [0.85ms]
+(pass) writes need the request header [0.45ms]
+(pass) malformed sign-in input is rejected with JSON rather than a server error [2.18ms]
+(pass) oversized requests and unknown API routes never fall through to HTML [1.63ms]
+(pass) old WordPress permalinks redirect to the new post URL [0.33ms]
+(pass) PDF links redirect to the file host, and fail clearly when it is not set [0.38ms]
+(pass) the feed lists the imported posts [1.35ms]
+
+ 17 pass
+ 1 skip
+ 0 fail
+ 63 expect() calls
+Ran 18 tests across 4 files. [191.00ms]
+PASS  Tests
+
+> Build
+$ vite build && node scripts/postbuild.mjs
+vite v8.3.8 building blog environment for production...
+transforming...
+✓ 37 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/blog/wrangler.json    1.81 kB │ gzip:  0.92 kB
+dist/blog/index.js       133.91 kB │ gzip: 37.27 kB │ map: 251.96 kB
+
+✓ built in 73ms
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 2627 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/client/.assetsignore                0.02 kB
+dist/client/index.html                   2.06 kB │ gzip:   0.91 kB
+dist/client/assets/index-Bj7npmRE.css   62.55 kB │ gzip:  12.56 kB
+dist/client/assets/index-nxKO-SSY.js   544.17 kB │ gzip: 171.92 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.10s
+PASS  Build
+
+> Worker dry run (no upload)
+
+ ⛅️ wrangler 4.160.1 (update available 4.173.1)
+───────────────────────────────────────────────
+Using redirected Wrangler configuration.
+ - Configuration being used: "dist/blog/wrangler.json"
+ - Original user's configuration: "wrangler.jsonc"
+ - Deploy configuration file: ".wrangler/deploy/config.json"
+✨ Read 36 files from the assets directory /workspace/chats/9dd60481499db30fb09d76aa/dist/client
+Total Upload: 130.77 KiB / gzip: 36.24 KiB
+Your Worker has access to the following bindings:
+Binding                                                             Resource                  
+env.DB (bhayushki-blog)                                             D1 Database               
+env.ASSETS                                                          Assets                    
+env.PDF_BASE ("https://github.com/bhayushki/bhayushk...")           Environment Variable      
+env.GITHUB_OWNER ("bhayushki")                                      Environment Variable      
+env.GITHUB_REPO ("bhayushki-blog")                                  Environment Variable      
+env.GITHUB_BRANCH ("main")                                          Environment Variable      
+
+--dry-run: exiting now.
+PASS  Worker dry run (no upload)
+PASS  GitHub repository — bhayushki/bhayushki-blog
+PASS  GitHub token can push
+PASS  PDF release — 11 assets
+PASS  Cloudflare token active
+PASS  Remote D1 visible — bhayushki-blog
+PASS  Domain zone active — bhayushki.dpdns.org
+PASS  Root DNS — A/AAAA record present
+WARN  Worker name — a Worker named blog already exists; check it before deploy
+WARN  Custom domain — already attached; check the owner setup order
+PASS  Owner password — set; the /admin setup page is closed
+WARN  Zoho Mail — deferred to mid-March 2027
+WARN  Worker secret — verify GITHUB_TOKEN with: bunx wrangler secret list
+
+Preflight: 37 passed, 5 warnings, 0 failed.
+No blocking failure. This preflight did not deploy the site.
