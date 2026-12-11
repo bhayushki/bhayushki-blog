@@ -82,7 +82,7 @@ session is an HttpOnly cookie that lasts 30 days.
 
 ## Deployment status
 
-The site is not deployed. The remote D1 database already exists and holds the
+The site is live at https://bhayushki.dpdns.org. The remote D1 database already exists and holds the
 27 posts. Do not create the database or reseed it. The domain zone is active in
 Cloudflare, but no Worker is attached to it yet. The full, ordered runbook is
 [DEPLOYMENT.md](DEPLOYMENT.md).

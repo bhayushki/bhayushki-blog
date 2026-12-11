@@ -4,8 +4,9 @@ A personal blog: swimming, faith, school and books. Dark-first design with a
 blue-to-black backdrop, a searchable archive and an admin desk for publishing.
 
 The 27 posts come from `bhayushki.wordpress.com`. See [MIGRATION.md](MIGRATION.md)
-for what moved. The site is not deployed yet: [DOCUMENTATION.md](DOCUMENTATION.md)
-records the current state and [DEPLOYMENT.md](DEPLOYMENT.md) is the 2027 runbook.
+for what moved. The site is live at https://bhayushki.dpdns.org since
+2026-12-11: [DOCUMENTATION.md](DOCUMENTATION.md) records the current state and
+[DEPLOYMENT.md](DEPLOYMENT.md) is the launch and rollback runbook.
 
 ## Stack
 
@@ -127,5 +128,5 @@ files over 100 MB, and the largest PDF is about 453 MB.
 ## Project documents
 
 - [DOCUMENTATION.md](DOCUMENTATION.md) — project record, tests and current state
-- [DEPLOYMENT.md](DEPLOYMENT.md) — ordered 2027 deployment runbook
+- [DEPLOYMENT.md](DEPLOYMENT.md) — launch and rollback runbook
 - [MIGRATION.md](MIGRATION.md) — content migration detail

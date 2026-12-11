@@ -2,7 +2,7 @@
 
 Date: 2026-12-11
 Branch: `freebuff/9dd60481499db30fb09d76aa`, based on `main` at `4bebf7f`
-Status: change ready, not committed, not deployed
+Status: chip change committed on 2026-12-11; the site is live at https://bhayushki.dpdns.org (sections 8 and 9)
 
 This folder holds the record of one change and every check result. The
 screenshots and the raw preflight log are in this folder too.
@@ -189,7 +189,7 @@ Not checked:
 - A real phone. The browser ran at a 390 px viewport only.
 - Safari and other phone browsers.
 - Signed-in owner screens. There is no owner account on this machine.
-- The live site. It is not deployed.
+- The live site. It was not deployed when this check ran. Section 9 records the launch.
 
 ## 7. How to repeat
 
@@ -220,8 +220,83 @@ The domain was **not** attached. These read-only checks show why:
 - The remote D1 `admins` table has five rows. Every `password` value is empty,
   so the production owner password is **not** set.
 - `https://bhayushki.dpdns.org/` does not answer, and the root has no A or AAAA
-  record.
+  record. Section 9 records the later attach and DNS record.
 
 The runbook rule still applies: set the owner password before the domain is
 public. So the domain route stays in the config, and the first deploy must
-skip it until the password is set. No DNS record was made.
+skip it until the password is set. No DNS record was made. Section 9 records
+the next step.
+
+## 9. Launch, 2026-12-11
+
+The owner set the password at the live `/admin`, and the launch went ahead in
+this order.
+
+1. **workers.dev deploy.** The account had no `workers.dev` subdomain. The
+   dashboard normally creates it, and the API token could not use `POST`. A
+   `PUT` to `/accounts/{account}/workers/subdomain` registered `bhayushki`.
+   The Worker `blog` deployed to `https://blog.bhayushki.workers.dev` with the
+   `routes` block left out: 129.71 KiB upload, 27 asset files.
+2. **Owner password.** The owner set it on the live site. The remote D1
+   `admins` table then showed slot 1, role `owner`, with an 82-character
+   password hash. The live `/admin` shows the "Admin sign in" form, not the
+   setup form.
+3. **GitHub secret.** `wrangler secret put GITHUB_TOKEN` succeeded.
+   `wrangler secret list` shows the name. Health returns
+   `{"ok":true,"db":true,"github":true}`.
+4. **Custom domain.** `bunx wrangler deploy` with the route in the config
+   printed `bhayushki.dpdns.org (custom domain)` and version
+   `e8a5910a-3604-4bc1-ba0a-123ecc2dfcb0`. The same deploy disabled the
+   `workers.dev` route, so the domain is now the only address.
+5. **Cloudflare state.** `GET /workers/domains` returns 1 domain: service
+   `blog`, zone `bhayushki.dpdns.org`, `enabled: true`, with a certificate id.
+   The root A/AAAA record exists. HTTPS verifies.
+
+### Domain checks, in a browser
+
+| Path | Result |
+| --- | --- |
+| `/` | 200, correct title and content |
+| `/blog` | 200 |
+| `/blog/the-known-method-of-achieving-nuclear-fusion` | 200 |
+| `/topics/islam` | 200 |
+| `/tags/physics` | 200 |
+| `/authors/bhayushki` | 200 |
+| `/saved` | 200 |
+| `/admin` | 200, "Admin sign in" form |
+| `/rss.xml` | 200, RSS XML |
+| `/sitemap.xml` | 200, sitemap XML |
+| `/nope` | 404, "Page not found" |
+| `/2026/10/27/the-known-method-of-achieving-nuclear-fusion/` | 301 to `/blog/the-known-method-of-achieving-nuclear-fusion` |
+| `/files/pdfs/wasilatu-shafi.pdf` | 302 to the GitHub release |
+| `/api/health` | `{"ok":true,"db":true,"github":true}` |
+
+### One finding: the Cloudflare bot challenge
+
+Plain HTTP clients get a `403` "Just a moment" challenge from Cloudflare. This
+is not a site fault:
+
+- It happens for every tested user agent: curl, python-requests, Feedly,
+  Googlebot and a desktop Chrome string. It also happens for `/cdn-cgi/trace`.
+  So the cause is the source address, not the client name.
+- The cloud browser loads every page above with status 200.
+
+The zone has `security_level: medium` and `browser_check: on`. If a feed reader
+or the owner console fails, allow that client or turn off Browser Integrity
+Check. This was not changed, because the owner did not ask for it.
+
+### Preflight after the launch
+
+`bun run deploy:preflight` gives **36 passed, 7 warnings, 0 failed**. The root
+DNS check now passes. The remaining warnings are the pre-deploy reminders: the
+domain config note, the Worker already exists, the domain is already attached,
+the owner password, Zoho Mail, the soak test and the secret check. The raw log
+is `deploy-preflight-live.log`.
+
+### Not done
+
+- `DOCUMENTATION.pdf` was not rebuilt. This machine has no print browser.
+- The owner console was not run against the domain; the bot challenge blocks
+  non-browser clients from here.
+- No real post was published yet.
+- Zoho Mail and the 36-hour soak test are still open.

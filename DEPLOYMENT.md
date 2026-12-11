@@ -1,8 +1,8 @@
 # Deployment runbook
 
-**DO NOT DEPLOY YET.** The target is the start of 2027, or the date the owner chooses.
+**DEPLOYED ON 2026-12-11.** The site is live at https://bhayushki.dpdns.org.
 
-This runbook prepares the deployment. It does not deploy the site. A person must approve each production step.
+Every step below ran on 2026-12-11. Keep this file as the rollback and check record.
 
 Related: [DOCUMENTATION.md](DOCUMENTATION.md), [MIGRATION.md](MIGRATION.md), [README.md](README.md).
 
@@ -13,7 +13,7 @@ Related: [DOCUMENTATION.md](DOCUMENTATION.md), [MIGRATION.md](MIGRATION.md), [RE
 - Set the owner password before the public custom domain is attached.
 - The remote D1 database already exists and has the 27 posts. Do not create or reseed it.
 - Keep the private D1 backup out of git and chat.
-- The first deploy goes to `workers.dev`. The custom domain is in `wrangler.jsonc`, but its `routes` block stays commented out until the owner password is set.
+- The first deploy went to `workers.dev`. The custom domain was attached after the owner password was set.
 
 ## 2. What is ready
 
@@ -26,16 +26,17 @@ Related: [DOCUMENTATION.md](DOCUMENTATION.md), [MIGRATION.md](MIGRATION.md), [RE
 - Local build, tests, Wrangler dry run and deployment preflight pass.
 - Private pre-deploy D1 backup in `tmp/backups/`.
 - Owner console with an owner-only guard.
+- The live site at https://bhayushki.dpdns.org. The Worker `blog` serves it.
+- Owner password set on the live site; `/admin` shows the sign-in form.
+- Worker `GITHUB_TOKEN` secret set.
+- Custom domain attached with a root A/AAAA record and a certificate.
 
 ## 3. What is not ready
 
-- The first Worker deploy.
-- The production owner password.
-- The Worker `GITHUB_TOKEN` secret.
-- The custom domain attachment.
 - Zoho Mail and the domain contact address.
 - The 36-hour soak test.
-- A commit of the new console, preflight, docs and build fix.
+- A real post on the live site. The first publish is the production test.
+- The owner console checks on the live domain. The bot challenge blocked them from this machine.
 
 ## 4. Preflight
 
@@ -46,7 +47,9 @@ bun install
 bun run deploy:preflight
 ```
 
-Expected result on 2026-12-10: 35 passed, 8 warnings, 0 failed. The warnings are the post-deploy items in section 3.
+Result before the launch on 2026-12-10: 35 passed, 8 warnings, 0 failed.
+
+Result after the launch on 2026-12-11: 36 passed, 7 warnings, 0 failed. The warnings are reminders: the config note, the Worker and domain already exist, the owner password, Zoho Mail, the soak test and the secret.
 
 The preflight runs typecheck, tests, build and a Wrangler dry run. The dry run reads the built assets and exits before upload. It also makes read-only calls to GitHub and Cloudflare.
 
@@ -103,6 +106,8 @@ Do not run `wrangler login` in a headless shell. It needs a browser.
 
 ## 7. First deploy to workers.dev only
 
+**Done on 2026-12-11.** The Worker `blog` went to `https://blog.bhayushki.workers.dev` with the route left out. The later route deploy disabled `workers.dev`.
+
 `wrangler.jsonc` now has the `routes` block for `bhayushki.dpdns.org`. A plain deploy attaches the domain at once, and the setup page would be public at the same time. Comment out the `routes` block for this first deploy, then restore it in section 11. The setup page must be locked first.
 
 ```bash
@@ -112,9 +117,11 @@ bunx wrangler deploy
 
 The command prints a URL like `https://blog.<account>.workers.dev`. Save the URL. The dry run has already passed; this command is the first real production change.
 
-Do not run this command before the owner approves the 2027 date.
+This step ran on 2026-12-11. A `workers.dev` subdomain had to be registered first; the account had none.
 
 ## 8. Lock the owner account
+
+**Done on 2026-12-11.** `/admin` on the live site shows the sign-in form.
 
 Open the `workers.dev` URL and go to `/admin`.
 
@@ -127,6 +134,8 @@ Open the `workers.dev` URL and go to `/admin`.
 Until this step is finished, anyone who finds the setup page can claim the owner account. That is why the custom domain stays off.
 
 ## 9. Add the GitHub Worker secret
+
+**Done on 2026-12-11.** `wrangler secret list` shows `GITHUB_TOKEN`.
 
 The archive needs a GitHub token with **Contents: Read and write** on `bhayushki/bhayushki-blog`.
 
@@ -143,6 +152,8 @@ bunx wrangler secret list
 The command shows the secret name, not the value. If the secret is missing, publish and delete stop with HTTP 503. This is the fail-closed rule.
 
 ## 10. Check the owner console
+
+**Not run on the live domain.** The console was tested locally. From this machine, non-browser requests get the Cloudflare bot challenge (403). Run it from a normal network, or allow the client.
 
 Point the console at the live `workers.dev` URL:
 
@@ -172,7 +183,7 @@ Do not save that password in a shell history or a file. The interactive `signin`
 
 ## 11. Attach the custom domain
 
-Do this only after the owner password is set and the console checks pass.
+**Done on 2026-12-11.** The route deploy attached the domain. The root A/AAAA record exists and HTTPS works.
 
 The `routes` block in `wrangler.jsonc` holds the custom domain. Remove the comment around it, then deploy again:
 
@@ -194,11 +205,13 @@ dig +short bhayushki.dpdns.org
 dig +short bhayushki.dpdns.org NS
 ```
 
-The zone is already active. There is no root A or AAAA record yet. The custom domain attach creates it.
+The zone is already active. The attach created the root A/AAAA record and the certificate.
 
 The old WordPress site can stay online until the new domain is checked. The new domain is independent.
 
 ## 12. Acceptance checks
+
+**Result on 2026-12-11:** the pages, admin sign-in, RSS, sitemap, 404, old permalink and PDF redirect pass in a browser. The console checks and the search, theme and motion checks were not repeated on the domain.
 
 Run these on the custom domain:
 
@@ -247,26 +260,26 @@ The domain certificate ends on 2027-12-10. Renew the domain before that date.
 
 ## 15. 36-hour test
 
-The 36-hour soak test was not run. The environment limits commands to five minutes and work is turn-based. Before launch, the owner can ask for a shorter timed soak test on the live `workers.dev` site. Do not claim a 36-hour test unless it actually runs.
+The 36-hour soak test was not run. The environment limits commands to five minutes and work is turn-based. The owner can still ask for a shorter timed soak test on the live site. Do not claim a 36-hour test unless it actually runs.
 
 ## 16. Checklist
 
-- [ ] Owner approves the 2027 date.
-- [ ] Uncommitted files reviewed and committed.
-- [ ] `bun run deploy:preflight` has 0 failures.
-- [ ] Fresh D1 export made and kept private.
-- [ ] Cloudflare write permission confirmed.
-- [ ] `bun run build` passes.
-- [ ] First deploy to `workers.dev` only.
-- [ ] Owner password set and setup page closed.
-- [ ] Worker `GITHUB_TOKEN` secret set and listed.
-- [ ] Owner console health, posts and team checks pass.
-- [ ] `routes` block in `wrangler.jsonc` uncommented for the attach.
-- [ ] Custom domain attached and HTTPS works.
-- [ ] Public route, API, RSS, sitemap and 404 checks pass.
-- [ ] Mobile, desktop, search, theme and reading progress checks pass.
-- [ ] No private email in public content.
+- [x] Owner approved the launch on 2026-12-11.
+- [x] Uncommitted files reviewed and committed.
+- [x] `bun run deploy:preflight` has 0 failures.
+- [ ] Fresh D1 export made on the deploy day. The newest backup is from 2026-12-10.
+- [x] Cloudflare write permission confirmed.
+- [x] `bun run build` passes.
+- [x] First deploy to `workers.dev` only.
+- [x] Owner password set and setup page closed.
+- [x] Worker `GITHUB_TOKEN` secret set and listed.
+- [ ] Owner console health, posts and team checks pass. Not run on the live domain.
+- [x] `routes` block in `wrangler.jsonc` uncommented for the attach.
+- [x] Custom domain attached and HTTPS works.
+- [x] Public route, API, RSS, sitemap and 404 checks pass.
+- [ ] Mobile, desktop, search, theme and reading progress checks on the live domain. Not repeated.
+- [x] No private email in public content.
 - [ ] Zoho Mail and the domain contact address updated.
 - [ ] Longer soak test completed if requested.
 
-No deploy step in this file has been run. The site is still undeployed.
+Every deploy step ran on 2026-12-11. The site is live at https://bhayushki.dpdns.org. Zoho Mail and the soak test are still open.

@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-11
 
-**Status:** The site runs locally and the main paths are tested. It is **not deployed**. The deployment is prepared and the custom domain is in `wrangler.jsonc`, but no production change has been made.
+**Status:** The site is **live** at https://bhayushki.dpdns.org since 2026-12-11. The Worker `blog` serves it, the custom domain is attached, HTTPS works and the owner password is set. The printable PDF is still the 2026-12-10 snapshot.
 
 **Printable copy:** [DOCUMENTATION.pdf](DOCUMENTATION.pdf) is a snapshot generated from this file on 2026-12-10. This Markdown file is the source of truth. Regenerate the PDF after an update (section 7).
 
@@ -10,25 +10,25 @@ Related documents: [README.md](README.md), [MIGRATION.md](MIGRATION.md), [DEPLOY
 
 ## 1. Goal and rules
 
-Move `https://bhayushki.wordpress.com/` to a dark personal blog and keep the content. The project must stay free, with no card and no paid tier. The code is open source on GitHub. The new domain is `bhayushki.dpdns.org`. Zoho Mail is planned later for five free inboxes. The owner console is owner-only. The target deploy date is the start of 2027.
+Move `https://bhayushki.wordpress.com/` to a dark personal blog and keep the content. The project must stay free, with no card and no paid tier. The code is open source on GitHub. The new domain is `bhayushki.dpdns.org`. Zoho Mail is planned later for five free inboxes. The owner console is owner-only. The site went live on 2026-12-11.
 
 ## 2. Current state
 
 | Area | State on 2026-12-10 |
 | --- | --- |
-| Public site | Not deployed. No Worker serves the domain yet. |
+| Public site | Live at https://bhayushki.dpdns.org since 2026-12-11. The Worker `blog` serves it. |
 | Local site | Works on `http://localhost:3000` with 27 posts. |
-| Domain | `bhayushki.dpdns.org` is a Cloudflare zone. Nameservers are `arvind.ns.cloudflare.com` and `chan.ns.cloudflare.com`. There is no A or AAAA record yet. |
+| Domain | `bhayushki.dpdns.org` is a Cloudflare zone. Nameservers are `arvind.ns.cloudflare.com` and `chan.ns.cloudflare.com`. The custom domain is attached to the Worker. The root A/AAAA record exists and the certificate is issued. |
 | Code | Public repository `bhayushki/bhayushki-blog`, MIT, branch `main`. The console, preflight, docs and build fix are committed on `main`. |
-| Hosting | Cloudflare Workers and D1 are configured. The first Worker deploy has not run. |
+| Hosting | Cloudflare Workers and D1. The first deploy ran on 2026-12-11. The `workers.dev` route is disabled, so the custom domain is the address. |
 | Remote D1 | Database `bhayushki-blog` is visible. It holds the 27 posts, five admin slots, 11 PDF links and the media table. It has 0 editor media rows. |
 | Local D1 | 27 posts. The local owner setup is open again after testing. |
 | GitHub archive | 27 post files and the index in commit `54f192e`. The imported images stay in `public/uploads`. `content/media` is empty. |
 | PDFs | 11 PDFs, about 547 MB in total. The largest is about 453 MB. All 11 are release assets in the `pdfs` release. |
 | Owner console | `scripts/owner_chat.py` is tested against the local API. It is not an AI model. |
 | Build | Typecheck, tests, build and Wrangler dry run pass. The dry run uploads nothing. |
-| Preflight | 35 checks pass, 8 warnings, 0 failures. The warnings are expected post-deploy work. |
-| Deployment | Not deployed. The custom domain `bhayushki.dpdns.org` is in `wrangler.jsonc` but is not attached. The production owner password and the Worker `GITHUB_TOKEN` secret are still pending. Zoho Mail comes later. |
+| Preflight | 36 checks pass, 7 warnings, 0 failures after the launch. The warnings are reminders that the preflight is a pre-deploy tool. |
+| Deployment | Live since 2026-12-11. The owner password is set, the custom domain is attached and the `GITHUB_TOKEN` secret is set. Zoho Mail comes later. |
 
 ## 3. Architecture
 
@@ -38,7 +38,7 @@ Move `https://bhayushki.wordpress.com/` to a dark personal blog and keep the con
 - **Files:** The Worker serves the built assets. Editor images are stored in D1 and served from `/media/…`.
 - **Archive:** Every publish writes the post and index to GitHub. Uploaded images are copied to `content/media/`.
 - **PDFs:** The 11 PDFs live in the public GitHub release `pdfs`. The Worker redirects `/files/pdfs/<name>` to the release through `PDF_BASE`.
-- **Domain:** Cloudflare manages DNS and the future Worker custom domain.
+- **Domain:** Cloudflare manages DNS. `bhayushki.dpdns.org` is attached to the Worker as a custom domain.
 
 ### Publish flow
 
@@ -137,7 +137,7 @@ The site’s five web admin slots keep their normal rights: publish, edit, delet
 - The DigitalPlat domain contact uses the owner’s personal address. Change it to the planned `owner@bhayushki.dpdns.org` mailbox after Zoho Mail is ready.
 - Do not put personal email addresses in posts, public code or public docs.
 - The private D1 backup contains admin data. Do not commit it or share it.
-- The domain has no A or AAAA record yet. That is expected. The Worker custom domain will create the record and the certificate.
+- The domain has a root A/AAAA record, made by the custom domain attach. The certificate is issued.
 - The domain certificate is on file and ends on 2027-12-10. Renew the domain before that date.
 
 ## 7. Build and deployment preparation
@@ -147,7 +147,7 @@ The site’s five web admin slots keep their normal rights: publish, edit, delet
 The current build produces:
 
 - Worker bundle: 132.82 kB (36.98 kB gzip), with a 249.70 kB source map.
-- Client bundle: 540.62 kB (171.15 kB gzip). Vite warns that this chunk is over 500 kB. This warning existed before this work.
+- Client bundle: 540.88 kB (171.25 kB gzip). Vite warns that this chunk is over 500 kB. This warning existed before this work.
 - 36 static asset files.
 
 The Worker source map was a deployment blocker. `scripts/postbuild.mjs` deleted `.map` files while the generated Wrangler config asked to upload source maps. The dry run failed with “Invalid source map path.” The postbuild step now keeps source maps. The build and the no-upload dry run pass.
@@ -178,12 +178,12 @@ The browser prints the page number in the footer. Check the contents page after 
 - Read-only remote checks: GitHub repository, push permission, PDF release, Cloudflare token, D1, zone, root DNS, Worker name and custom domain.
 - Post-deploy reminders: owner password, Zoho Mail, 36-hour test and Worker secret.
 
-The result on 2026-12-10: **35 passed, 8 warnings, 0 failed**. The warnings are:
+The result on 2026-12-10, before the launch: **35 passed, 8 warnings, 0 failed**. The warnings were:
 
-1. Custom domain config is present but not attached.
+1. The custom domain was in the config but not attached.
 2. Some files are uncommitted.
-3. The root domain has no A or AAAA record.
-4. The custom domain is not attached.
+3. The root domain had no A or AAAA record.
+4. The custom domain was not attached.
 5. The owner password is not set on the production Worker.
 6. Zoho Mail is deferred.
 7. The 36-hour soak test was not run.
@@ -191,7 +191,9 @@ The result on 2026-12-10: **35 passed, 8 warnings, 0 failed**. The warnings are:
 
 No deployment ran. `wrangler deploy --dry-run` exits before upload.
 
-On 2026-12-11 the custom domain `bhayushki.dpdns.org` was added to `wrangler.jsonc`. The first warning now reads: "Custom domain config — present; check the ordered rollout".
+On 2026-12-11 the custom domain `bhayushki.dpdns.org` was added to `wrangler.jsonc`. The first warning then read: "Custom domain config — present; check the ordered rollout".
+
+After the launch on 2026-12-11, the same command gives **36 passed, 7 warnings, 0 failed**. The root DNS check now passes. The seven warnings are reminders: the domain config note, the Worker already exists, the domain is already attached, the owner password, Zoho Mail, the soak test and the secret check.
 
 ### Remote checks
 
@@ -201,11 +203,11 @@ On 2026-12-11 the custom domain `bhayushki.dpdns.org` was added to `wrangler.jso
 - Cloudflare token is active.
 - Remote D1 `bhayushki-blog` is visible.
 - Domain zone `bhayushki.dpdns.org` is active.
-- No Worker named `blog` exists yet.
-- The custom domain is not attached.
-- No root A or AAAA record exists yet.
+- Worker `blog` exists. The deploy ran on 2026-12-11.
+- The custom domain is attached to `blog`.
+- The root A/AAAA record exists.
 
-The preflight proves read access. The actual deploy also needs Workers Scripts edit and D1 edit permission. The token may need an update, or the owner can use `wrangler login` locally. The runbook covers both.
+The preflight proves read access. The deploy on 2026-12-11 proved write access for Workers Scripts, D1 and the custom domain.
 
 ## 8. Test record
 
@@ -233,14 +235,23 @@ The preflight proves read access. The actual deploy also needs Workers Scripts e
 | 2026-12-10 | Scroll reveal | Opacity reaches 1 |
 | 2026-12-10 | Reduced motion | Opacity 1, transform none, drift 0.01 ms, scroll auto, search opens |
 | 2026-12-10 | Visual check | Desktop home and full mobile blog screenshots reviewed |
+| 2026-12-11 | First Worker deploy | `blog` deployed; 129.71 KiB upload; 27 asset files |
+| 2026-12-11 | Owner password | Set on the live site; `/admin` shows the sign-in form |
+| 2026-12-11 | Custom domain | `bhayushki.dpdns.org` attached; root A/AAAA record; certificate issued; HTTPS valid |
+| 2026-12-11 | Domain pages | `/`, `/blog`, an article, `/topics/islam`, `/tags/physics`, `/authors/bhayushki`, `/saved`, `/admin`, `/rss.xml` and `/sitemap.xml` return 200; `/nope` returns 404 |
+| 2026-12-11 | Old permalink | `/2026/10/27/the-known-method-of-achieving-nuclear-fusion/` redirects to `/blog/the-known-method-of-achieving-nuclear-fusion` |
+| 2026-12-11 | PDF link | `/files/pdfs/wasilatu-shafi.pdf` returns 302 to the GitHub release |
+| 2026-12-11 | Health | `{"ok":true,"db":true,"github":true}` on the domain |
+| 2026-12-11 | Deployment preflight | 36 pass, 7 warnings, 0 fail |
+| 2026-12-11 | Bot challenge | Non-browser requests from a data-centre address get the Cloudflare challenge (403); browsers load the site |
 | Earlier | Live GitHub binary test | 1x1 PNG committed to a temp branch, read back byte-identical, branch deleted |
 
 ### Not tested
 
 - A literal 36-hour soak test. The environment limits commands to five minutes, and work is turn-based. The checks above are a focused pass, not a soak test.
-- A real production deploy.
-- A live publish with a GitHub token in this pass. The earlier binary test covers the GitHub path; the local fail-closed path is tested.
-- The production owner password.
+- The owner console against the live domain. Non-browser requests from this machine get the Cloudflare bot challenge (403).
+- A live publish with a GitHub token. The earlier binary test covers the GitHub path; the local fail-closed path is tested.
+- The owner password value. The owner set it; it is not in this record.
 - Zoho Mail.
 - Full use of all five admin accounts.
 - Load and stress behavior.
@@ -260,30 +271,23 @@ No R2 bucket is used. The PDFs are release assets because the largest is over Gi
 
 ## 10. Known gaps and risks
 
-1. The site is not deployed. The custom domain is in the config, but it is not attached and does not serve a Worker.
-2. The owner password setup page will be public on the first live Worker. Deploy to `workers.dev` first, set the password, then attach the custom domain.
-3. The Worker `GITHUB_TOKEN` secret is not set. Publish and delete will return 503 until it is set.
-4. The Cloudflare token’s write permissions are not tested. The preflight proves read access only.
-5. The root domain has no DNS address. The custom domain attach creates it.
-6. The domain contact uses the owner’s personal address. Change it after Zoho Mail is ready.
-7. The printable PDF is a snapshot from 2026-12-10. Rebuild it after a change to this file (section 7).
-8. The private D1 backup contains admin data. Keep it out of git and chat.
-9. The 36-hour test was not run. A shorter soak test is still useful before launch.
-10. There is no live user acceptance test with a real new post and a real image. The first real publish will be the production test.
+1. Non-browser clients from a data-centre address get the Cloudflare bot challenge (403). Browsers pass it. If a feed reader or the owner console fails, add an allow rule or turn off Browser Integrity Check.
+2. Zoho Mail is not set up, and the domain contact still uses the owner’s personal address.
+3. The printable PDF is a 2026-12-10 snapshot. Rebuild it when a print browser is available (section 7).
+4. The private D1 backup contains admin data. Keep it out of git and chat.
+5. The 36-hour soak test was not run. A shorter soak test is still useful.
+6. No real post has been published on the live site yet. The first publish is the production test.
+7. `workers.dev` is disabled for this Worker. The custom domain is the only address.
+8. The domain certificate ends on 2027-12-10. Renew the domain before that date.
 
 ## 11. Next steps
 
-1. Check that the working tree is clean and `main` matches this record.
-2. Run `bun run deploy:preflight` again after the commit.
-3. On the 2027 deploy date, make a fresh D1 export.
-4. Deploy to the `workers.dev` address only. Comment out the `routes` block first; a plain deploy attaches the custom domain.
-5. Set the owner password immediately.
-6. Set the Worker `GITHUB_TOKEN` secret.
-7. Run the owner console health, posts, team and self-test checks.
-8. Attach `bhayushki.dpdns.org` after the owner account is locked.
-9. Repeat the public route, API, RSS, sitemap, admin and motion checks.
-10. Set up Zoho Mail and change the domain contact address.
-11. Run a longer soak test if the owner wants one.
+1. Set up Zoho Mail and change the domain contact address.
+2. Run the owner console against https://bhayushki.dpdns.org. If the challenge blocks it, allow the client or turn off Browser Integrity Check.
+3. Publish one real post. Check the GitHub commit, the post and its image.
+4. Rebuild `DOCUMENTATION.pdf` from this file (section 7).
+5. Run a longer soak test if the owner wants one.
+6. Renew the domain before 2027-12-10.
 
 ## 12. File map
 
@@ -299,4 +303,4 @@ No R2 bucket is used. The PDFs are release assets because the largest is over Gi
 - `scripts/owner_chat.py` — owner-only console.
 - `scripts/deploy-preflight.mjs` — read-only deployment checks.
 - `scripts/render-documentation.py` — builds the printable HTML for `DOCUMENTATION.pdf`.
-- `wrangler.jsonc` — Worker, D1 and variable config.
+- `wrangler.jsonc` — Worker, D1, variable and custom domain config.
