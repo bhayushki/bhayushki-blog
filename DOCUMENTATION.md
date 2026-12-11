@@ -103,7 +103,7 @@ Imported images are served from `public/uploads`. New images from the editor are
 Five fixed slots exist. The owner is `Admin`. Slots 2 to 5 are for the people the owner chooses. The owner can set usernames, emails and passwords in the Team tab.
 
 - Passwords use PBKDF2-SHA-256 with a random salt and 60,000 rounds.
-- Sessions are HttpOnly cookies and last 30 days.
+- Sessions are HttpOnly cookies and last 30 days. A password change ends the other sessions for that account; the session that made a self-edit stays signed in.
 - Writes require the `x-requested-with: fetch` header.
 - The first `/admin` visit sets the owner password. Until it is set, the setup page is open.
 - The public seed uses `owner@example.invalid`. The real owner address is stored only in the private remote D1 row. It is not in the repository or this document.
@@ -250,6 +250,7 @@ The preflight proves read access. The deploy on 2026-12-11 proved write access f
 | 2026-12-11 | Public admin links | Removed from the footer. `/admin` is not in the sitemap |
 | 2026-12-11 | workers.dev deploy | Version `2c59296a`; `/`, `/blog`, `/admin` and `/api/health` return 200; `/api/team` 401 without a session; no footer admin link |
 | 2026-12-11 | Account panel | A non-owner sees Posts and Account only; profile and password changes work; sign-in with the new password works |
+| 2026-12-11 | Admin API tests | `tests/admin.test.ts`: owner-only team and edit rules, self-edit, and session cleanup after a password change all pass |
 | 2026-12-11 | Bot challenge | Non-browser requests from a data-centre address get the Cloudflare challenge (403); browsers load the site |
 | Earlier | Live GitHub binary test | 1x1 PNG committed to a temp branch, read back byte-identical, branch deleted |
 

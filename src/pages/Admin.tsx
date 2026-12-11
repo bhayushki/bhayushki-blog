@@ -734,7 +734,7 @@ function AccountPanel({ me, onSaved }: { me: PublicAdmin; onSaved: (admin: Publi
 
       <form onSubmit={savePassword} className="rounded-media bg-elevated p-5 ring-1 ring-line">
         <h2 className="text-[20px] font-semibold tracking-[-0.01em]">Your password</h2>
-        <p className="mt-1 text-[14px] leading-relaxed text-muted">Use at least 8 characters. You stay signed in after the change.</p>
+        <p className="mt-1 text-[14px] leading-relaxed text-muted">Use at least 8 characters. Your other signed-in devices sign out. This one stays signed in.</p>
         <div className="mt-4">
           <Field label="New password">
             {(ids) => (

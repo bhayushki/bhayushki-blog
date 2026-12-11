@@ -448,3 +448,20 @@ and its sessions were removed from the local database after the run.
 
 The live site still runs version `2c59296a`, which has no Account tab. The
 panel and `preview_urls` reach the live site at the next deploy.
+
+## 14. Password changes and API tests, 2026-12-11
+
+- A password change ends the other sessions for that account.
+- When an admin changes their own password, the session they used stays
+  signed in.
+- When the owner sets another admin's password, all sessions for that admin
+  end. The owner must give the new password to that admin.
+- New API tests in `tests/admin.test.ts` run against an in-memory database
+  behind a small D1 adapter. They cover:
+  - the owner reads the team, and an admin gets 403;
+  - an admin cannot edit another account, and the owner password does not
+    change;
+  - an admin edits self and gets only that account back;
+  - a self password change keeps the current session and ends the others;
+  - the owner changing another password ends all sessions of that account.
+- Test run: 17 pass, 1 skip, 0 fail. Typecheck and build pass.

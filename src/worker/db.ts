@@ -320,6 +320,23 @@ export async function destroySession(db: D1Database, token: string | undefined):
   await db.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(token)).run()
 }
 
+/**
+ * Sign out every session for an account. When keepToken is given, the session
+ * with that token stays; an admin who changes their own password keeps the
+ * session they are using.
+ */
+export async function revokeOtherSessions(db: D1Database, adminId: string, keepToken: string | undefined): Promise<void> {
+  await ensureDb(db)
+  if (keepToken) {
+    await db
+      .prepare('DELETE FROM sessions WHERE admin_id = ? AND token_hash <> ?')
+      .bind(adminId, await sha256(keepToken))
+      .run()
+  } else {
+    await db.prepare('DELETE FROM sessions WHERE admin_id = ?').bind(adminId).run()
+  }
+}
+
 export async function cleanupSessions(db: D1Database): Promise<void> {
   await ensureDb(db)
   await db.prepare('DELETE FROM sessions WHERE expires_at <= ?').bind(now()).run()

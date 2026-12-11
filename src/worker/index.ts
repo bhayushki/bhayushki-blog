@@ -21,6 +21,7 @@ import { WP_REDIRECTS } from '../wordpress'
 import {
   adminForToken,
   allAdmins,
+  revokeOtherSessions,
   allPosts,
   createSession,
   destroySession,
@@ -188,6 +189,7 @@ app.patch('/api/team/:id', async (c) => {
   let username = target.username
   let email = target.email
   let password = target.password
+  let passwordChanged = false
 
   if (typeof body.username === 'string') {
     username = body.username.trim()
@@ -203,9 +205,15 @@ app.patch('/api/team/:id', async (c) => {
   if (typeof body.password === 'string' && body.password) {
     if (body.password.length < 8) return c.json({ error: 'Use at least 8 characters.' }, 400)
     password = await hashPassword(body.password)
+    passwordChanged = true
   }
 
   await c.env.DB!.prepare('UPDATE admins SET username = ?, email = ?, password = ? WHERE id = ?').bind(username, email, password, id).run()
+  if (passwordChanged) {
+    // End the other sessions for that account. A self-edit keeps the session
+    // that made the change; the owner editing another account ends them all.
+    await revokeOtherSessions(c.env.DB!, id, admin.id === id ? getCookie(c, SESSION) : undefined)
+  }
   const list = await allAdmins(c.env.DB!)
   const saved = list.find((a) => a.id === id)!
   // Only the owner gets the full list back; a self-edit returns one account.
