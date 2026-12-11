@@ -300,7 +300,7 @@ a { color: var(--brand); text-decoration: none; }
   color: var(--muted);
 }
 .content h2 {
-  margin: 8mm 0 3mm;
+  margin: 6mm 0 3mm;
   padding-bottom: 2mm;
   border-bottom: 1px solid var(--line);
   font-size: 17pt;
@@ -316,9 +316,9 @@ a { color: var(--brand); text-decoration: none; }
   color: #123a62;
   page-break-after: avoid;
 }
-.content p { margin: 0 0 3.2mm; orphans: 3; widows: 3; }
+.content p { margin: 0 0 2.9mm; orphans: 3; widows: 3; }
 .content ul, .content ol { margin: 0 0 3.6mm 4.5mm; padding-left: 4mm; }
-.content li { margin-bottom: 1.4mm; }
+.content li { margin-bottom: 1.05mm; }
 .content strong { color: var(--brand-deep); }
 .content code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
