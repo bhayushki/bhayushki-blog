@@ -3,7 +3,7 @@
 Date: 2026-12-11
 Branch: `freebuff/9dd60481499db30fb09d76aa`, merged to `main`
 Status: the site is live on two addresses. The latest Worker version is
-`4ffb2204`.
+`fa0bfcad`.
 
 This file is the full record of the changes and checks after the 2026-12-10
 documentation snapshot. `Pre-flight/README.md` holds the step-by-step detail
@@ -15,7 +15,7 @@ folder.
 | Item | State |
 | --- | --- |
 | Public addresses | https://bhayushki.dpdns.org and https://blog.bhayushki.workers.dev |
-| Worker | `blog`, latest version `4ffb2204` |
+| Worker | `blog`, latest version `fa0bfcad` |
 | Data | Cloudflare D1 `bhayushki-blog` |
 | Owner account | Slot 1, password set. The `/admin` setup page is closed. |
 | Admin accounts | Five slots. Slots 2 to 5 are empty and have no password. |
@@ -38,6 +38,7 @@ folder.
 | 9 | Account tab for every admin; `preview_urls` set to false | `src/pages/Admin.tsx`, `wrangler.jsonc`, `DOCUMENTATION.md` | `63897bf` |
 | 10 | Password change ends other sessions; API tests added | `src/worker/db.ts`, `src/worker/index.ts`, `tests/admin.test.ts`, `src/pages/Admin.tsx`, docs | `798fc58` |
 | 11 | Deploy `4ffb2204` and record the live check | `DOCUMENTATION.md`, this folder | `73c27cf` |
+| 12 | Live deploy `fa0bfcad`; non-owner 403 check | `Deployment/` records | `236fcf8`, `a518280` |
 
 ## 3. What each change does
 
@@ -183,6 +184,13 @@ The tests run against an in-memory database behind a small D1 adapter:
 
 Screenshot: `admin-account-live.png`.
 
+### 5.5 Live 403 check (deploy `fa0bfcad`)
+
+A temporary admin with the fake address `nonowner@example.invalid` signed in
+on the live site. The Team tab was absent. `GET /api/team` returned 403 with
+"Only the owner can see the team." The admin and its sessions were removed
+after the run. The owner row did not change.
+
 ## 6. Live checks on both addresses
 
 | Path or check | Result |
@@ -219,10 +227,8 @@ All commits are on `main`. The working tree was clean after `73c27cf`.
 - Zoho Mail waits until mid-March 2027.
 - The 36-hour soak test is not run for this project. It stays in
   `DEPLOYMENT.md` section 15 as advice.
-- The owner-only 403 answers are proven by the API tests and the local
-  two-account test. On the live site, a non-owner's hidden Team tab and
-  self-edit were proven; a live `/api/team` call from a signed-in non-owner
-  was not made.
+- The owner-only 403 answers are proven by the API tests, the local
+  two-account test and a live call from a signed-in non-owner on 2026-12-11.
 - No real post has been published yet. That writes a public GitHub commit and
   a post, so it waits for the owner.
 - Test admins and test sessions are removed from the live database. The owner

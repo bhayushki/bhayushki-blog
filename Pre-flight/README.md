@@ -471,8 +471,8 @@ panel and `preview_urls` reach the live site at the next deploy.
 
 ## 15. Account panel live test, 2026-12-11
 
-Version `4ffb2204` is live on https://blog.bhayushki.workers.dev and
-https://bhayushki.dpdns.org.
+This live check ran on version `4ffb2204`. The current live version is
+`fa0bfcad` (section 16).
 
 Preview URLs are off. Both version preview addresses (the short version id
 and the full id before `-blog`) returned 404 "There is nothing here yet".
@@ -492,3 +492,23 @@ Live test with a temporary second admin:
 The temporary admin and the temporary owner session were removed from the
 live database after the run. The owner row did not change. The screenshot is
 `admin-account-live.png`.
+
+## 16. Live deploy `fa0bfcad` and the non-owner 403, 2026-12-11
+
+Version `fa0bfcad` is the current live version. It was built and deployed
+after the two preflight runs in `Deployment/DEPLOY_PREP.md`.
+
+| Check | Result |
+| --- | --- |
+| Both addresses | 200 |
+| `/blog` | 200 |
+| `/admin` | 200, "Admin sign in" |
+| `/api/health` | ok, db and github true |
+| Version preview address | 404 |
+| Non-owner `/api/team` | 403 "Only the owner can see the team." |
+| Team tab for a non-owner | absent |
+
+The 403 check used a temporary admin with the fake address
+`nonowner@example.invalid`. The admin and its sessions were removed after the
+run. The owner row did not change. The full record is
+`Deployment/DEPLOY_DOCUMENTATION.md`.

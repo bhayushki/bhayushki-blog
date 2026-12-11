@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-11
 
-**Status:** The site is **live** at https://bhayushki.dpdns.org since 2026-12-11. The Worker `blog` serves it, the custom domain is attached, HTTPS works and the owner password is set. The printable PDF is still the 2026-12-10 snapshot.
+**Status:** The site is **live** at https://bhayushki.dpdns.org since 2026-12-11. The Worker `blog` serves it, the custom domain is attached, HTTPS works and the owner password is set. The live Worker version is `fa0bfcad`. The printable PDF is still the 2026-12-10 snapshot.
 
 **Printable copy:** [DOCUMENTATION.pdf](DOCUMENTATION.pdf) is a snapshot generated from this file on 2026-12-10. This Markdown file is the source of truth. Regenerate the PDF after an update (section 7).
 
@@ -252,6 +252,7 @@ The preflight proves read access. The deploy on 2026-12-11 proved write access f
 | 2026-12-11 | Account panel | A non-owner sees Posts and Account only; profile and password changes work; sign-in with the new password works |
 | 2026-12-11 | Admin API tests | `tests/admin.test.ts`: owner-only team and edit rules, self-edit, and session cleanup after a password change all pass |
 | 2026-12-11 | Live deploy `4ffb2204` | A non-owner sees the Account tab; a password change keeps the current session and ends another; version preview addresses return 404 |
+| 2026-12-11 | Live deploy `fa0bfcad` | Both addresses return 200; a non-owner gets 403 from `/api/team`; the Team tab is hidden; preview addresses return 404 |
 | 2026-12-11 | Bot challenge | Non-browser requests from a data-centre address get the Cloudflare challenge (403); browsers load the site |
 | Earlier | Live GitHub binary test | 1x1 PNG committed to a temp branch, read back byte-identical, branch deleted |
 

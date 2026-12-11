@@ -15,6 +15,7 @@ Latest version: `fa0bfcad` (2026-12-11)
 | --- | --- |
 | Public addresses | https://bhayushki.dpdns.org and https://blog.bhayushki.workers.dev |
 | Latest version | `fa0bfcad` |
+| Last deploy result | success on 2026-12-11; checks in section 5.1 |
 | Domain | `bhayushki.dpdns.org` is a Cloudflare zone and a custom domain on the Worker |
 | workers.dev | `workers_dev: true`; the test address stays on |
 | Preview URLs | `preview_urls: false`; version preview addresses return 404 |
@@ -176,6 +177,8 @@ This deploy followed the two preflight runs in `DEPLOY_PREP.md`.
 | `/admin` | 200, "Admin desk" |
 | Account tab for a temporary admin | present; profile and password cards show |
 | Preview `https://fa0bfcad-blog.bhayushki.workers.dev/` | 404 "There is nothing here yet" |
+| Non-owner `GET /api/team` | 403 "Only the owner can see the team." |
+| Team tab for a non-owner | absent |
 
 Screenshot: `deploy-account-live.png`. It uses a temporary admin with the
 fake address `livetest@example.invalid`, so no personal email is in the file.
@@ -183,6 +186,14 @@ fake address `livetest@example.invalid`, so no personal email is in the file.
 The temporary admin and its sessions were removed after the check. The owner
 row did not change. The deploy log is `deploy-run.log`; the build log is
 `build-before-deploy.log`.
+
+The 403 check used a second temporary admin with the fake address
+`nonowner@example.invalid`. It signed in on the live site. The Team tab was
+absent, and `GET /api/team` returned 403 with "Only the owner can see the
+team." The admin and all its sessions were removed after the run.
+
+**Result: successful.** Both addresses serve the site. The Account tab
+works. A non-owner gets 403 from the team API. Preview URLs stay off.
 
 ## 6. Preparation for the next deployment
 
@@ -205,9 +216,8 @@ No blocking failure. The next deploy is ready when the owner asks for it.
   `DEPLOYMENT.md` section 15 as advice for other developers.
 - A real post has not been published from the live site yet. That writes a
   public GitHub commit. It waits for the owner.
-- The owner-only 403 answers are proven by API tests and the local
-  two-account test. A live `/api/team` call from a signed-in non-owner was
-  not made.
+- The owner-only 403 answers are proven by API tests, the local two-account
+  test and a live call from a signed-in non-owner on 2026-12-11.
 
 ## 8. Related records
 
