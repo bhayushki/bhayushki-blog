@@ -1,0 +1,27 @@
+
+ ⛅️ wrangler 4.160.1 (update available 4.173.1)
+───────────────────────────────────────────────
+Using redirected Wrangler configuration.
+ - Configuration being used: "dist/blog/wrangler.json"
+ - Original user's configuration: "wrangler.jsonc"
+ - Deploy configuration file: ".wrangler/deploy/config.json"
+🌀 Building list of assets...
+✨ Read 36 files from the assets directory /workspace/chats/9dd60481499db30fb09d76aa/dist/client
+🌀 Starting asset upload...
+No updated asset files to upload. Proceeding with deployment...
+Total Upload: 130.77 KiB / gzip: 36.24 KiB
+Worker Startup Time: 1 ms
+Your Worker has access to the following bindings:
+Binding                                                             Resource                  
+env.DB (bhayushki-blog)                                             D1 Database               
+env.ASSETS                                                          Assets                    
+env.PDF_BASE ("https://github.com/bhayushki/bhayushk...")           Environment Variable      
+env.GITHUB_OWNER ("bhayushki")                                      Environment Variable      
+env.GITHUB_REPO ("bhayushki-blog")                                  Environment Variable      
+env.GITHUB_BRANCH ("main")                                          Environment Variable      
+
+Uploaded blog (2.38 sec)
+Deployed blog triggers (0.84 sec)
+  https://blog.bhayushki.workers.dev
+  bhayushki.dpdns.org (custom domain)
+Current Version ID: fa0bfcad-263a-4cce-b57f-51df642a90fc
