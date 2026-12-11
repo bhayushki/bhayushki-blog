@@ -22,7 +22,7 @@ Move `https://bhayushki.wordpress.com/` to a dark personal blog and keep the con
 | Local site | Works on `http://localhost:3000` with 27 posts. |
 | Domain | `bhayushki.dpdns.org` is a Cloudflare zone. Nameservers are `arvind.ns.cloudflare.com` and `chan.ns.cloudflare.com`. The custom domain is attached to the Worker. The root A/AAAA record exists and the certificate is issued. |
 | Code | Public repository `bhayushki/bhayushki-blog`, MIT, branch `main`. The console, preflight, docs and build fix are committed on `main`. |
-| Hosting | Cloudflare Workers and D1. The first deploy ran on 2026-12-11. The `workers.dev` route is disabled, so the custom domain is the address. |
+| Hosting | Cloudflare Workers and D1. The first deploy ran on 2026-12-11. The custom domain and `https://blog.bhayushki.workers.dev` both serve the Worker. |
 | Remote D1 | Database `bhayushki-blog` is visible. It holds the 27 posts, five admin slots, 11 PDF links and the media table. It has 0 editor media rows. |
 | Local D1 | 27 posts. The local owner setup is open again after testing. |
 | GitHub archive | 27 post files and the index in commit `54f192e`. The imported images stay in `public/uploads`. `content/media` is empty. |
@@ -248,6 +248,7 @@ The preflight proves read access. The deploy on 2026-12-11 proved write access f
 | 2026-12-11 | Owner password check | The preflight reads the remote admins table with a SELECT; PASS, setup page closed |
 | 2026-12-11 | Owner-only team | Admin 2 read `/api/team`: 403. Admin 2 edited the owner: 403. Admin 2 edited self: 200, no list. Owner read the team: 200, 5 rows |
 | 2026-12-11 | Public admin links | Removed from the footer. `/admin` is not in the sitemap |
+| 2026-12-11 | workers.dev deploy | Version `2c59296a`; `/`, `/blog`, `/admin` and `/api/health` return 200; `/api/team` 401 without a session; no footer admin link |
 | 2026-12-11 | Bot challenge | Non-browser requests from a data-centre address get the Cloudflare challenge (403); browsers load the site |
 | Earlier | Live GitHub binary test | 1x1 PNG committed to a temp branch, read back byte-identical, branch deleted |
 
@@ -281,8 +282,7 @@ No R2 bucket is used. The PDFs are release assets because the largest is over Gi
 3. The printable PDF is a 2026-12-10 snapshot. Rebuild it when a print browser is available (section 7).
 4. The private D1 backup contains admin data. Keep it out of git and chat.
 5. No real post has been published on the live site yet. The first publish is the production test.
-6. `workers.dev` is disabled for this Worker. The custom domain is the only address.
-7. The domain certificate ends on 2027-12-10. Renew the domain before that date.
+6. The domain certificate ends on 2027-12-10. Renew the domain before that date.
 
 ## 11. Next steps
 

@@ -105,7 +105,7 @@ Do not run `wrangler login` in a headless shell. It needs a browser.
 
 ## 7. First deploy to workers.dev only
 
-**Done on 2026-12-11.** The Worker `blog` went to `https://blog.bhayushki.workers.dev` with the route left out. The later route deploy disabled `workers.dev`.
+**Done on 2026-12-11.** The Worker `blog` went to `https://blog.bhayushki.workers.dev` with the route left out. The route deploy disabled `workers.dev`; a later deploy turned it back on, so the test address stays.
 
 `wrangler.jsonc` now has the `routes` block for `bhayushki.dpdns.org`. A plain deploy attaches the domain at once, and the setup page would be public at the same time. Comment out the `routes` block for this first deploy, then restore it in section 11. The setup page must be locked first.
 

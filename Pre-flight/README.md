@@ -393,3 +393,29 @@ Tested on the local site with two accounts:
 
 The test account, its password and its sessions were removed from the local
 database after the run. The owner row did not change.
+
+## 12. Deploy and workers.dev test, 2026-12-11
+
+The owner-only change was committed and pushed (`37804dd`). A second commit
+(`aaffca4`) set `workers_dev = true`, so the Worker has a test address beside
+the domain.
+
+`bunx wrangler deploy` uploaded version `2c59296a` to both addresses:
+`https://blog.bhayushki.workers.dev` and `bhayushki.dpdns.org`.
+
+| Check on workers.dev | Result |
+| --- | --- |
+| `/` | 200 |
+| `/blog` | 200 |
+| `/admin` | 200, "Admin sign in" |
+| `/api/health` | 200 |
+| `/api/team` without a session | 401 "Sign in first." |
+| Footer admin links | none |
+
+The domain serves the same version. Its pages return 200. A non-browser API
+call to the domain gets the Cloudflare challenge (section 9), so the API check
+above was made on the workers.dev address.
+
+What is not proven on the live site: the 403 answers for a signed-in
+non-owner. That needs a second live admin account. The same rules passed on
+the local site with two accounts (section 11).
