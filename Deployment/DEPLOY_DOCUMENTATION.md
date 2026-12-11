@@ -7,14 +7,14 @@ in this folder.
 
 Site: https://bhayushki.dpdns.org and https://blog.bhayushki.workers.dev
 Worker: `blog`, Cloudflare D1 `bhayushki-blog`
-Latest version: `4ffb2204` (2026-12-11)
+Latest version: `fa0bfcad` (2026-12-11)
 
 ## 1. Current state
 
 | Item | State |
 | --- | --- |
 | Public addresses | https://bhayushki.dpdns.org and https://blog.bhayushki.workers.dev |
-| Latest version | `4ffb2204` |
+| Latest version | `fa0bfcad` |
 | Domain | `bhayushki.dpdns.org` is a Cloudflare zone and a custom domain on the Worker |
 | workers.dev | `workers_dev: true`; the test address stays on |
 | Preview URLs | `preview_urls: false`; version preview addresses return 404 |
@@ -31,6 +31,7 @@ Latest version: `4ffb2204` (2026-12-11)
 | 2026-12-11 | `e8a5910a` | Domain attached | Custom domain added; the same deploy turned off the workers.dev route |
 | 2026-12-11 | `2c59296a` | Both addresses | Owner-only team; workers.dev turned back on for test deploys |
 | 2026-12-11 | `4ffb2204` | Both addresses | Account tab for every admin; password change ends other sessions; preview URLs off |
+| 2026-12-11 | `fa0bfcad` | Both addresses | Deploy from a clean build after two preflight runs; live checks pass; preview URLs stay off |
 
 Each deploy uploaded about 130 KiB of Worker code and 36 static asset files.
 
@@ -155,6 +156,34 @@ release. The Worker redirects `/files/pdfs/<name>` to the release through
 For a change to the admin desk, also sign in with a temporary account, check
 the tabs, and remove the test account and its sessions after the run.
 
+### 5.1 Deploy `fa0bfcad`, 2026-12-11
+
+This deploy followed the two preflight runs in `DEPLOY_PREP.md`.
+
+- Build: pass. The client chunk is 544.17 kB; the same warning as before.
+- `bunx wrangler deploy`: pass. No asset files changed, so only the Worker
+  uploaded: 130.77 KiB / 36.24 KiB gzip.
+- Version: `fa0bfcad-263a-4cce-b57f-51df642a90fc`.
+- The deploy log lists both addresses: `blog.bhayushki.workers.dev` and
+  `bhayushki.dpdns.org`.
+- The log has no preview URL line.
+
+| Check | Result |
+| --- | --- |
+| `https://bhayushki.dpdns.org/` | 200 |
+| `https://bhayushki.dpdns.org/blog` | 200 |
+| `https://blog.bhayushki.workers.dev/` | 200 |
+| `/admin` | 200, "Admin desk" |
+| Account tab for a temporary admin | present; profile and password cards show |
+| Preview `https://fa0bfcad-blog.bhayushki.workers.dev/` | 404 "There is nothing here yet" |
+
+Screenshot: `deploy-account-live.png`. It uses a temporary admin with the
+fake address `livetest@example.invalid`, so no personal email is in the file.
+
+The temporary admin and its sessions were removed after the check. The owner
+row did not change. The deploy log is `deploy-run.log`; the build log is
+`build-before-deploy.log`.
+
 ## 6. Preparation for the next deployment
 
 On 2026-12-11 the preflight ran twice before the next deploy:
@@ -183,6 +212,8 @@ No blocking failure. The next deploy is ready when the owner asks for it.
 ## 8. Related records
 
 - `Deployment/DEPLOY_PREP.md`: the two preflight runs.
+- `Deployment/deploy-run.log`: the deploy log for `fa0bfcad`.
+- `Deployment/build-before-deploy.log`: the build before the deploy.
 - `Pre-flight/PRE_FLIGHT_DOCUMENTATION.md`: every change after the
   2026-12-10 snapshot.
 - `Pre-flight/README.md`: the step-by-step record.
