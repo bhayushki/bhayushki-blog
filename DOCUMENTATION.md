@@ -20,7 +20,7 @@ Move `https://bhayushki.wordpress.com/` to a dark personal blog and keep the con
 | --- | --- |
 | Public site | Live at https://bhayushki.dpdns.org since 2026-12-11. The Worker `blog` serves it. |
 | Local site | Works on `http://localhost:3000` with 27 posts. |
-| Domain | `bhayushki.dpdns.org` is a Cloudflare zone. Nameservers are `arvind.ns.cloudflare.com` and `chan.ns.cloudflare.com`. The custom domain is attached to the Worker. The root A/AAAA record exists and the certificate is issued. |
+| Domain | `bhayushki.dpdns.org` is a Cloudflare zone. Nameservers are `arvind.ns.cloudflare.com` and `chan.ns.cloudflare.com`. The custom domain is attached to the Worker. The root A/AAAA record exists and the certificate is issued. Yearly registration proof goes in `Domain-Certificates/`. |
 | Code | Public repository `bhayushki/bhayushki-blog`, MIT, branch `main`. The console, preflight, docs and build fix are committed on `main`. |
 | Hosting | Cloudflare Workers and D1. The first deploy ran on 2026-12-11. The custom domain and `https://blog.bhayushki.workers.dev` both serve the Worker. |
 | Remote D1 | Database `bhayushki-blog` is visible. It holds the 27 posts, five admin slots, 11 PDF links and the media table. It has 0 editor media rows. |
