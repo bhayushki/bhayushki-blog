@@ -11,7 +11,7 @@ accounts and sessions live in a Cloudflare D1 database, not in one browser.
 | 27 posts | `src/wordpress.ts` and the `posts` table in D1 |
 | Text, bold, italics, links | Article blocks (same words) |
 | Images (13 files) | `public/uploads/…` on this site |
-| PDFs (11 files, about 530 MB) | Free file host (GitHub Releases), served from `/files/pdfs/…` |
+| PDFs (11 files, about 547 MB) | Free file host (GitHub Releases), served from `/files/pdfs/…` |
 | Categories: Blog, Islam, Motivation, School, Books | Topics with the same names |
 | Tags | Tag pages (`/tags/…`) |
 | Old permalinks `/2026/10/27/slug/` | 301 redirect to `/blog/slug` |
@@ -73,55 +73,39 @@ The first visit to `/admin` sets the owner password. After that, an admin can
 set an email, a username and a password for slots 2–5 in the Team tab. All five
 accounts have the same rights: publish, edit, delete, manage the team.
 
+The Python owner console (`scripts/owner_chat.py`) is stricter: team, publish,
+delete and deploy stop unless the account has the owner role. The five web
+admins keep the site's normal publishing rights.
+
 Passwords use PBKDF2-SHA-256 with a random salt. Only a hash is stored. A
 session is an HttpOnly cookie that lasts 30 days.
 
-## Deploy at the start of 2027
+## Deployment status
 
-You need a Cloudflare account. The domain can move from WordPress after the
-new site answers on its Cloudflare address.
+The site is not deployed. The remote D1 database already exists and holds the
+27 posts. Do not create the database or reseed it. The domain zone is active in
+Cloudflare, but no Worker is attached to it yet. The full, ordered runbook is
+[DEPLOYMENT.md](DEPLOYMENT.md).
 
-```bash
-# 1. Sign in once (opens a browser)
-bunx wrangler login
+The first deploy goes to the `workers.dev` address. Set the owner password
+there before you attach `bhayushki.dpdns.org`. The setup page is open until the
+password is set.
 
-# 2. Create the database
-bunx wrangler d1 create bhayushki-blog
-
-# 3. Put the D1 id in wrangler.jsonc (database_id), then:
-bunx wrangler d1 migrations apply bhayushki-blog --remote
-bunx wrangler deploy
-
-# 4. Add the GitHub archive token (paste it when asked), before the first post
-bunx wrangler secret put GITHUB_TOKEN
-```
-
-`wrangler deploy` prints the live URL (`https://blog.<account>.workers.dev`).
-No migration step is strictly needed: the Worker creates and seeds the tables
-itself. The command above makes the seed explicit and runs before traffic.
-
-**Do this first:** open `/admin` on the live site and set the owner password.
-Until you do, the setup page is open to whoever visits it.
-
-Then, in the Cloudflare dashboard:
-
-1. Add the custom domain `bhayushki.dpdns.org` to the Worker.
-2. Point the domain's nameservers at Cloudflare (DigitalPlat controls them).
-3. In WordPress, export anything extra, then cancel the plan **after** the new
-   site answers on the custom domain.
-
-DNS changes are the only step that cannot be undone quickly, so do them last.
+`bunx wrangler deploy` prints the live URL. Publishing also needs the
+`GITHUB_TOKEN` Worker secret. The old WordPress site can stay until the new
+domain is checked.
 
 ### If the database is not connected
 
 The site still works: it serves `src/wordpress.ts`, RSS, the sitemap and share
 cards. `/admin` shows "The database is not connected" instead of the sign-in
 form. To fix it, create the D1 database and set `database_id` in
-`wrangler.jsonc`.
+`wrangler.jsonc`. The production database already exists; do not create it
+again. This step is for a new deployment only.
 
 ## PDFs: a free file host
 
-The 11 PDFs (about 530 MB together) are too big for D1 and for the free
+The 11 PDFs (about 547 MB together) are too big for D1 and for the free
 Workers upload limit. They go on a free file host with public links. GitHub
 Releases fits: no card, under 2 GiB per file, no total size or bandwidth limit.
 
@@ -134,12 +118,13 @@ path to the release in the `PDF_BASE` variable in `wrangler.jsonc`:
 
 The PDFs are release assets in the public repository
 `bhayushki/bhayushki-blog`, under the tag `pdfs`. Git cannot hold them: it
-blocks files over 100 MB, and the largest PDF is 452 MB. The local copies are
-in `tmp/pdfs/` (not in git).
+blocks files over 100 MB, and the largest PDF is about 453 MB. The local copies
+are in `tmp/pdfs/` (not in git).
 
 ## GitHub archive
 
-Publishing writes one commit to `bhayushki/bhayushki-blog` with the post entry
+The 27 imported posts are already archived in commit `54f192e`. Publishing
+writes one commit to `bhayushki/bhayushki-blog` with the post entry
 (`content/posts/<slug>.json`), the index (`content/index.json`) and any
 uploaded images (`content/media/<id>.<ext>`). Existing imported images stay in
 `public/uploads`; the PDFs stay in the `pdfs` release. The post entry lists the
@@ -148,7 +133,8 @@ PDF links in `files`.
 Set `GITHUB_TOKEN` as a Worker secret before you publish. It needs Contents:
 Read and write on the repository. Publishing stops with an error if the secret
 is missing, so a post is never saved without its GitHub copy. For local
-publishing, put the token in `.dev.vars` (ignored by git).
+publishing, copy `.dev.vars.example` to `.dev.vars` (ignored by git) and add
+the token.
 
 ## Images in D1
 
