@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 import { cx } from '../lib/cx'
 import { EASE_OUT } from '../lib/motion'
@@ -78,7 +79,7 @@ const wrap: Record<Placement, string> = {
 const panel: Record<Placement, string> = {
   center: 'max-h-[92vh] w-full overflow-y-auto rounded-t-dialog sm:max-w-[520px] sm:rounded-dialog',
   top: 'w-full max-w-[680px] overflow-hidden rounded-media ring-1 ring-line',
-  right: 'flex h-full w-[min(340px,86vw)] flex-col p-5',
+  right: 'flex h-full w-[min(340px,86vw)] flex-col overflow-y-auto overscroll-contain p-5',
 }
 
 export function Dialog({
@@ -124,7 +125,11 @@ function Panel({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   useFocusTrap(ref, true, onClose)
-  return (
+  /* Portalled to <body>: a fixed overlay inside the sticky nav (which has a
+     backdrop-filter) would size and clip against the 73px header instead of
+     the viewport. That left the mobile menu drawer transparent. */
+  if (typeof document === 'undefined') return null
+  return createPortal(
     <motion.div className={cx('fixed inset-0 z-[60]', wrap[placement])} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
       <div className="absolute inset-0 bg-scrim backdrop-blur-[2px]" onClick={onClose} aria-hidden />
       <motion.div
@@ -149,6 +154,7 @@ function Panel({
         )}
         {children}
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body,
   )
 }

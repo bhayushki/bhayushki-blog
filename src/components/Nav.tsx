@@ -14,7 +14,7 @@ import { Container, IconButton } from './ui'
 /** Two-tone wordmark: "Content" in ink, "Hub" in the accent. */
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link to="/" aria-label={`${SITE.name} home`} className={cx('hit-y text-[25px] leading-[18px] font-bold tracking-[-0.035em]', className)}>
+    <Link to="/" aria-label={`${SITE.name} home`} className={cx('hit-y text-[22px] leading-[18px] font-bold tracking-[-0.035em] min-[380px]:text-[25px]', className)}>
       <span className="text-ink">{SITE.wordmark[0]}</span>
       <span className="ml-[0.16em] text-aurora">{SITE.wordmark[1]}</span>
     </Link>
