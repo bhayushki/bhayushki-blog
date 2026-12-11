@@ -6,7 +6,7 @@ Last updated: 2026-12-11
 
 **Printable copy:** [DOCUMENTATION.pdf](DOCUMENTATION.pdf) is a snapshot generated from this file on 2026-12-10. This Markdown file is the source of truth. Regenerate the PDF after an update (section 7).
 
-**Recent work:** Every change and check after the 2026-12-10 snapshot is recorded in [Pre-flight/README.md](Pre-flight/README.md).
+**Recent work:** Every change and check after the 2026-12-10 snapshot is recorded in [Pre-flight/README.md](Pre-flight/README.md). The full record is [Pre-flight/PRE_FLIGHT_DOCUMENTATION.md](Pre-flight/PRE_FLIGHT_DOCUMENTATION.md).
 
 Related documents: [README.md](README.md), [MIGRATION.md](MIGRATION.md), [DEPLOYMENT.md](DEPLOYMENT.md).
 

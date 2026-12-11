@@ -8,6 +8,9 @@ This folder holds the record of every change and check after the 2026-12-10
 documentation snapshot. The screenshots and the raw preflight logs are in this
 folder too. `DOCUMENTATION.md` points here.
 
+The full record is [PRE_FLIGHT_DOCUMENTATION.md](PRE_FLIGHT_DOCUMENTATION.md).
+It lists every change, check, commit and open item in one file.
+
 ## 1. What was done
 
 The tag chips on the blog page (`/blog`) wrapped into many rows on a phone.
