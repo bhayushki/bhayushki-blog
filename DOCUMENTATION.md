@@ -29,7 +29,7 @@ Move `https://bhayushki.wordpress.com/` to a dark personal blog and keep the con
 | PDFs | 11 PDFs, about 547 MB in total. The largest is about 453 MB. All 11 are release assets in the `pdfs` release. |
 | Owner console | `scripts/owner_chat.py` is tested against the local API. It is not an AI model. |
 | Build | Typecheck, tests, build and Wrangler dry run pass. The dry run uploads nothing. |
-| Preflight | 36 checks pass, 6 warnings, 0 failures after the launch. The warnings are reminders that the preflight is a pre-deploy tool. |
+| Preflight | 37 checks pass, 5 warnings, 0 failures after the launch. The warnings are reminders that the preflight is a pre-deploy tool. |
 | Deployment | Live since 2026-12-11. The owner password is set, the custom domain is attached and the `GITHUB_TOKEN` secret is set. Zoho Mail is planned for mid-March 2027. |
 
 ## 3. Architecture
@@ -178,7 +178,7 @@ The browser prints the page number in the footer. Check the contents page after 
 - Git and privacy checks: no tracked private paths, `.dev.vars` ignored, no personal email in public files.
 - Local checks: typecheck, tests, build and Wrangler dry run.
 - Read-only remote checks: GitHub repository, push permission, PDF release, Cloudflare token, D1, zone, root DNS, Worker name and custom domain.
-- Post-deploy reminders: owner password, Zoho Mail and Worker secret.
+- Post-deploy reminders: Zoho Mail and Worker secret. The owner password is a real check: the preflight reads the admins table.
 
 The result on 2026-12-10, before the launch: **35 passed, 8 warnings, 0 failed**. The warnings were:
 
@@ -195,7 +195,7 @@ No deployment ran. `wrangler deploy --dry-run` exits before upload.
 
 On 2026-12-11 the custom domain `bhayushki.dpdns.org` was added to `wrangler.jsonc`. The first warning then read: "Custom domain config — present; check the ordered rollout".
 
-After the launch on 2026-12-11, the same command gives **36 passed, 6 warnings, 0 failed**. The root DNS check now passes. The six warnings are reminders: the domain config note, the Worker already exists, the domain is already attached, the owner password, Zoho Mail and the secret check.
+After the launch on 2026-12-11, the same command gives **37 passed, 5 warnings, 0 failed**. The root DNS check now passes, and the owner password check reads the admins table and passes. The five warnings are reminders: the domain config note, the Worker already exists, the domain is already attached, Zoho Mail and the secret check.
 
 ### Remote checks
 
@@ -245,6 +245,7 @@ The preflight proves read access. The deploy on 2026-12-11 proved write access f
 | 2026-12-11 | PDF link | `/files/pdfs/wasilatu-shafi.pdf` returns 302 to the GitHub release |
 | 2026-12-11 | Health | `{"ok":true,"db":true,"github":true}` on the domain |
 | 2026-12-11 | Deployment preflight | 36 pass, 7 warnings, 0 fail |
+| 2026-12-11 | Owner password check | The preflight reads the remote admins table with a SELECT; PASS, setup page closed |
 | 2026-12-11 | Bot challenge | Non-browser requests from a data-centre address get the Cloudflare challenge (403); browsers load the site |
 | Earlier | Live GitHub binary test | 1x1 PNG committed to a temp branch, read back byte-identical, branch deleted |
 

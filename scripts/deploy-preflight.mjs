@@ -297,9 +297,60 @@ if (process.env.CLOUDFLARE_API_TOKEN && process.env.CLOUDFLARE_ACCOUNT_ID) {
 }
 
 // ---------------------------------------------------------------------------
+// Owner password: read the admin table with a SELECT. No writes.
+// ---------------------------------------------------------------------------
+function ownerPasswordState() {
+  try {
+    const config = readFileSync(join(ROOT, 'wrangler.jsonc'), 'utf8')
+    const database = config.match(/"database_name"\s*:\s*"([^"]+)"/)?.[1]
+    if (!database) return { ok: false, detail: 'database name not found in wrangler.jsonc' }
+    const result = spawnSync(
+      'bunx',
+      [
+        'wrangler',
+        'd1',
+        'execute',
+        database,
+        '--remote',
+        '--json',
+        '--command',
+        "SELECT role, (password IS NOT NULL AND password <> '') AS has_password FROM admins ORDER BY slot",
+      ],
+      { cwd: ROOT, encoding: 'utf8', timeout: 120_000, env: process.env },
+    )
+    if (result.error) return { ok: false, detail: result.error.message }
+    const text = result.stdout ?? ''
+    const start = text.search(/[[{]/)
+    if (start === -1) return { ok: false, detail: `wrangler returned no JSON${result.status ? ` (exit ${result.status})` : ''}` }
+    const isArray = text[start] === '['
+    const end = isArray ? text.lastIndexOf(']') : text.lastIndexOf('}')
+    if (end <= start) return { ok: false, detail: 'wrangler returned cut JSON' }
+    const parsed = JSON.parse(text.slice(start, end + 1))
+    if (!isArray) {
+      const detail = parsed?.error?.notes?.map((note) => note.text).join('; ') || parsed?.error?.text || 'wrangler error'
+      return { ok: false, detail }
+    }
+    const rows = parsed[0]?.results ?? []
+    const owner = rows.find((row) => row.role === 'owner')
+    if (!owner) return { ok: false, detail: 'no owner row in the admin table' }
+    return { ok: true, set: !!owner.has_password }
+  } catch (error) {
+    return { ok: false, detail: String(error) }
+  }
+}
+
+const ownerPassword = ownerPasswordState()
+if (!ownerPassword.ok) {
+  warn('Owner password', `could not check: ${ownerPassword.detail}`)
+} else if (ownerPassword.set) {
+  pass('Owner password — set; the /admin setup page is closed')
+} else {
+  warn('Owner password — not set; the /admin setup page is open. Set it now.')
+}
+
+// ---------------------------------------------------------------------------
 // Expected post-deploy work
 // ---------------------------------------------------------------------------
-warn('Owner password', 'set it immediately after the first deploy; the setup page is open until then')
 warn('Zoho Mail', 'deferred to mid-March 2027')
 warn('Worker secret', 'verify GITHUB_TOKEN with: bunx wrangler secret list')
 

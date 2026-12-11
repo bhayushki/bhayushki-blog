@@ -329,26 +329,39 @@ The owner set three rules after the 2026-12-10 documentation.
   commit and a post, so it waits for the owner. If the token lacks
   Contents: Read and write, publish returns 503.
 
-### What the owner password reminder is
+### Owner password check (fixed, 2026-12-11)
 
-The preflight prints this line on every run, after the first deploy too:
+The old preflight printed this fixed line on every run:
 
 ```
 WARN  Owner password — set it immediately after the first deploy; the setup page is open until then
 ```
 
-- It is a fixed line in `scripts/deploy-preflight.mjs`. It is not a test. The
-  preflight does not read the admin table or the live site, so it cannot see the
-  real state.
-- It means: on a new site, the first visitor to `/admin` can claim the owner
-  account. Set the password before the domain is public.
-- The real state on 2026-12-11: the remote `admins` slot 1 (role `owner`) has an
-  82-character password hash, and the live `/admin` shows "Admin sign in", not
-  the setup form. The setup page is closed.
-- It will keep appearing in the preflight until the script is changed. It is
-  not a fault.
+It was advice, not a test. The preflight did not read the admin table, so it
+could not see the real state.
 
-### Preflight after the policy change
+The script now checks the real state with one read-only call:
 
-`bun run deploy:preflight` gives **36 passed, 6 warnings, 0 failed**. The soak
-reminder is gone. The raw log is `deploy-preflight-final.log`.
+```
+bunx wrangler d1 execute <database> --remote --json \
+  --command "SELECT role, (password IS NOT NULL AND password <> '') AS has_password FROM admins ORDER BY slot"
+```
+
+- Owner row has a password: `PASS  Owner password — set; the /admin setup page is closed`.
+- Owner row has no password: `WARN  Owner password — not set; the /admin setup page is open. Set it now.`
+- The call fails: `WARN  Owner password — could not check: <reason>`.
+
+The first version of the check failed twice: a JSON parse error, then a SQL
+error on the alias `set`, which is a reserved word. Both are fixed. The check
+now reads the remote database and passes.
+
+Why the password matters: on a new site, the first visitor to `/admin` can
+claim the owner account. Set it before the domain is public.
+
+### Preflight after the owner password check
+
+`bun run deploy:preflight` gives **37 passed, 5 warnings, 0 failed**. The owner
+password is a PASS. The raw log is `deploy-preflight-owner.log`.
+
+The earlier policy run (36 passed, 6 warnings) is in
+`deploy-preflight-final.log`.

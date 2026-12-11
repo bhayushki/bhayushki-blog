@@ -48,7 +48,7 @@ bun run deploy:preflight
 
 Result before the launch on 2026-12-10: 35 passed, 8 warnings, 0 failed.
 
-Result after the launch on 2026-12-11: 36 passed, 6 warnings, 0 failed. The warnings are reminders: the config note, the Worker and domain already exist, the owner password, Zoho Mail and the secret.
+Result after the launch on 2026-12-11: 37 passed, 5 warnings, 0 failed. The warnings are reminders: the config note, the Worker and domain already exist, Zoho Mail and the secret. The owner password is a real check: the preflight reads the admins table.
 
 The preflight runs typecheck, tests, build and a Wrangler dry run. The dry run reads the built assets and exits before upload. It also makes read-only calls to GitHub and Cloudflare.
 
