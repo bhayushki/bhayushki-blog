@@ -20,7 +20,7 @@ Move `https://bhayushki.wordpress.com/` to a dark personal blog and keep the con
 | --- | --- |
 | Public site | Live at https://bhayushki.dpdns.org since 2026-12-11. The Worker `blog` serves it. |
 | Local site | Works on `http://localhost:3000` with 27 posts. |
-| Domain | `bhayushki.dpdns.org` is a Cloudflare zone. Nameservers are `arvind.ns.cloudflare.com` and `chan.ns.cloudflare.com`. The custom domain is attached to the Worker. The root A/AAAA record exists and the certificate is issued. Yearly registration proof goes in `Domain-Certificates/`. |
+| Domain | `bhayushki.dpdns.org` is a Cloudflare zone. Nameservers are `arvind.ns.cloudflare.com` and `chan.ns.cloudflare.com`. The custom domain is attached to the Worker. The root A/AAAA record exists and the certificate is issued. Yearly registration proof goes in `Domain-Certificates/`. The 2026 certificate is public at `/certificates/domain-certificate.pdf`. |
 | Code | Public repository `bhayushki/bhayushki-blog`, MIT, branch `main`. The console, preflight, docs and build fix are committed on `main`. |
 | Hosting | Cloudflare Workers and D1. The first deploy ran on 2026-12-11. The custom domain and `https://blog.bhayushki.workers.dev` both serve the Worker. |
 | Remote D1 | Database `bhayushki-blog` is visible. It holds the 27 posts, five admin slots, 11 PDF links and the media table. It has 0 editor media rows. |
@@ -253,6 +253,7 @@ The preflight proves read access. The deploy on 2026-12-11 proved write access f
 | 2026-12-11 | Admin API tests | `tests/admin.test.ts`: owner-only team and edit rules, self-edit, and session cleanup after a password change all pass |
 | 2026-12-11 | Live deploy `4ffb2204` | A non-owner sees the Account tab; a password change keeps the current session and ends another; version preview addresses return 404 |
 | 2026-12-11 | Live deploy `fa0bfcad` | Both addresses return 200; a non-owner gets 403 from `/api/team`; the Team tab is hidden; preview addresses return 404 |
+| 2026-12-11 | Domain certificate | 2026 certificate added to `Domain-Certificates/`; public at `/certificates/domain-certificate.pdf`; footer link added |
 | 2026-12-11 | Bot challenge | Non-browser requests from a data-centre address get the Cloudflare challenge (403); browsers load the site |
 | Earlier | Live GitHub binary test | 1x1 PNG committed to a temp branch, read back byte-identical, branch deleted |
 

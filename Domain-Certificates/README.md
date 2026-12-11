@@ -37,14 +37,28 @@ bhayushki-dpdns-org-YYYY.png
 
 | Year | File | Date received | Expiry date on the file | Notes |
 | --- | --- | --- | --- | --- |
-| — | — | — | — | No file yet. The folder is ready. |
+| 2026 | [`bhayushki-dpdns-org-2026.pdf`](bhayushki-dpdns-org-2026.pdf) | 2026-12-11 | 2027-12-10 | Registrant name and email are shown. Public copy is `/certificates/domain-certificate.pdf`. |
+
+The 2026 file was made from the PDF supplied on 2026-12-11. The data matches
+the supplied certificate.
+
+## Public copy
+
+The site serves the current certificate at
+`/certificates/domain-certificate.pdf`. The footer has a "Domain certificate"
+link. Each year, replace that public file with the new one. The file in this
+folder keeps the year in its name.
 
 ## Privacy
 
-This repository is public. Do not send the owner's personal email address or
-home address. If a file shows them, I hide them before I commit the file. If
-the file cannot be hidden, I keep it out of the public repository and tell
-you where it is stored.
+This repository is public. The owner chose to publish the 2026 certificate
+for transparency. It shows the registrant name and the address
+`bhayushki@gmail.com`. That information is now public in this repository and
+on the site. The private address `bachelanib@gmail.com` is not on the
+certificate.
+
+For a later certificate, tell me first if it shows private data. I will hide
+that data or keep the file out of the public repository.
 
 ## Renewal reminder
 

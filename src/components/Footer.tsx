@@ -45,6 +45,9 @@ export function Footer() {
           © {new Date().getFullYear()} {SITE.name}. All rights reserved.
         </span>
         <span className="flex flex-wrap items-center gap-x-5 gap-y-1">
+          <a href="/certificates/domain-certificate.pdf" target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center hover:text-ink">
+            Domain certificate
+          </a>
           <a href="/rss.xml" className="inline-flex min-h-10 items-center gap-1.5 hover:text-ink">
             <Rss className="size-3.5" /> RSS
           </a>
