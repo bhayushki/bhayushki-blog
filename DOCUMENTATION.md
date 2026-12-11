@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-11
 
-**Status:** The site runs locally and the main paths are tested. It is **not deployed**. The 2027 deployment is prepared, but no production change has been made.
+**Status:** The site runs locally and the main paths are tested. It is **not deployed**. The deployment is prepared and the custom domain is in `wrangler.jsonc`, but no production change has been made.
 
 **Printable copy:** [DOCUMENTATION.pdf](DOCUMENTATION.pdf) is a snapshot generated from this file on 2026-12-10. This Markdown file is the source of truth. Regenerate the PDF after an update (section 7).
 
@@ -28,7 +28,7 @@ Move `https://bhayushki.wordpress.com/` to a dark personal blog and keep the con
 | Owner console | `scripts/owner_chat.py` is tested against the local API. It is not an AI model. |
 | Build | Typecheck, tests, build and Wrangler dry run pass. The dry run uploads nothing. |
 | Preflight | 35 checks pass, 8 warnings, 0 failures. The warnings are expected post-deploy work. |
-| Deployment | Waiting for 2027. The owner password, Worker `GITHUB_TOKEN` secret, custom domain and Zoho Mail are still pending. |
+| Deployment | Not deployed. The custom domain `bhayushki.dpdns.org` is in `wrangler.jsonc` but is not attached. The production owner password and the Worker `GITHUB_TOKEN` secret are still pending. Zoho Mail comes later. |
 
 ## 3. Architecture
 
@@ -165,7 +165,7 @@ The browser prints the page number in the footer. Check the contents page after 
 
 ### Wrangler
 
-`wrangler.jsonc` defines the Worker `blog`, the D1 binding `DB`, the assets binding `ASSETS`, and the GitHub and PDF variables. The Vite build writes `dist/blog/wrangler.json` and `dist/client`. Wrangler uses the redirected build configuration. The dry run reads 36 asset files and shows the D1 and variable bindings, then exits without uploading.
+`wrangler.jsonc` defines the Worker `blog`, the D1 binding `DB`, the assets binding `ASSETS`, the GitHub and PDF variables, and the custom domain `bhayushki.dpdns.org` as a route. Comment out the `routes` block for the first `workers.dev` deploy, so the owner password is set before the domain is public. The Vite build writes `dist/blog/wrangler.json` and `dist/client`. Wrangler uses the redirected build configuration. The dry run reads 36 asset files and shows the D1 and variable bindings, then exits without uploading.
 
 ### Preflight
 
@@ -180,7 +180,7 @@ The browser prints the page number in the footer. Check the contents page after 
 
 The result on 2026-12-10: **35 passed, 8 warnings, 0 failed**. The warnings are:
 
-1. Custom domain is not in the config.
+1. Custom domain config is present but not attached.
 2. Some files are uncommitted.
 3. The root domain has no A or AAAA record.
 4. The custom domain is not attached.
@@ -190,6 +190,8 @@ The result on 2026-12-10: **35 passed, 8 warnings, 0 failed**. The warnings are:
 8. The Worker `GITHUB_TOKEN` secret must be verified after the first deploy.
 
 No deployment ran. `wrangler deploy --dry-run` exits before upload.
+
+On 2026-12-11 the custom domain `bhayushki.dpdns.org` was added to `wrangler.jsonc`. The first warning now reads: "Custom domain config — present; check the ordered rollout".
 
 ### Remote checks
 
@@ -258,7 +260,7 @@ No R2 bucket is used. The PDFs are release assets because the largest is over Gi
 
 ## 10. Known gaps and risks
 
-1. The site is not deployed. The custom domain is a zone only; it does not serve a Worker.
+1. The site is not deployed. The custom domain is in the config, but it is not attached and does not serve a Worker.
 2. The owner password setup page will be public on the first live Worker. Deploy to `workers.dev` first, set the password, then attach the custom domain.
 3. The Worker `GITHUB_TOKEN` secret is not set. Publish and delete will return 503 until it is set.
 4. The Cloudflare token’s write permissions are not tested. The preflight proves read access only.
@@ -274,7 +276,7 @@ No R2 bucket is used. The PDFs are release assets because the largest is over Gi
 1. Check that the working tree is clean and `main` matches this record.
 2. Run `bun run deploy:preflight` again after the commit.
 3. On the 2027 deploy date, make a fresh D1 export.
-4. Deploy to the `workers.dev` address only.
+4. Deploy to the `workers.dev` address only. Comment out the `routes` block first; a plain deploy attaches the custom domain.
 5. Set the owner password immediately.
 6. Set the Worker `GITHUB_TOKEN` secret.
 7. Run the owner console health, posts, team and self-test checks.

@@ -1,0 +1,227 @@
+# Pre-flight record: blog chip rows on phones
+
+Date: 2026-12-11
+Branch: `freebuff/9dd60481499db30fb09d76aa`, based on `main` at `4bebf7f`
+Status: change ready, not committed, not deployed
+
+This folder holds the record of one change and every check result. The
+screenshots and the raw preflight log are in this folder too.
+
+## 1. What was done
+
+The tag chips on the blog page (`/blog`) wrapped into many rows on a phone.
+The rows pushed the posts down. The category tabs above them already scrolled
+in one row, so they were not changed.
+
+Changed file: `src/pages/Listing.tsx`. Only the filter row changed.
+
+**Before:** `flex flex-wrap gap-2`. All 19 tags wrapped into 7 rows at 390 px.
+
+**After:** one swipeable row on phones, and the same wrap as before from
+640 px up:
+
+```
+no-scrollbar -mr-4 flex min-w-0 flex-1 snap-x gap-2 overflow-x-auto pr-4
+sm:mr-0 sm:flex-wrap sm:overflow-visible sm:pr-0
+```
+
+Each chip also gets `shrink-0 snap-start`, so the chips keep their size and
+snap to the left edge while you swipe. The row bleeds to the right screen edge
+(`-mr-4 pr-4`), so the next chip shows at the edge. That edge shows the reader
+that more tags are there. A short code comment explains the row.
+
+The wrapping parent got `min-w-0`. It lets the row shrink inside the flex
+column. Without it, the row could force the page wider.
+
+## 2. Results at 390 px, the phone width
+
+Measured in the browser at a 390 CSS px viewport. The old class list was put
+back on the live row for one measurement, then the new class list was restored.
+Chip count: 19.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Rows of chips | 7 | 1 |
+| Height of the chip row | 328 px | 40 px |
+| Space saved above the posts | — | 288 px |
+| Page scrolls sideways | no | no (0 px) |
+
+The chip row is 1,898 px wide in total and 331 px of it is on screen. The rest
+is one swipe away. All 19 tags stay reachable, and the active tag keeps its
+`X` button.
+
+Two live checks in the same 390 px viewport:
+
+- Swipe: `scrollLeft` moved 294 px, up to a maximum of 1,583 px. The row moves.
+- Tap: a click on `Books` set the URL to `/blog?tag=Books`, made `Books` the
+  only pressed chip, and changed the count to `1 post`. The row stayed at one
+  row.
+
+## 3. Results at wider widths
+
+| Width | Before | After |
+| --- | --- | --- |
+| 820 px (tablet) | 3 rows, 136 px | 3 rows, 136 px |
+| 1440 px (PC) | 2 rows, 88 px | 2 rows, 88 px |
+
+The PC and tablet layout did not change. There is no sideways page scroll at
+any width.
+
+## 4. Screenshots
+
+- `blog-page-390px-before.png`: the old page. Seven rows of chips.
+- `blog-page-390px.png`: the new page. One row of chips, and the next chip
+  (`Coaching`) is cut at the right edge.
+
+Both use a 390 CSS px viewport. The first file is 390 x 844 px. The second is
+490 x 980 px because the browser added a 1.25 device scale.
+
+## 5. Preflight
+
+Command: `bun run deploy:preflight`. It ran the typecheck, the tests, the
+build, a Wrangler dry run with no upload, and read-only GitHub and Cloudflare
+checks. It did not deploy.
+
+Result: **35 passed, 8 warnings, 0 failed. No blocking failure.**
+
+The full output is in `deploy-preflight.log`. The results, in order:
+
+### Archive and content
+
+| Result | Check | Detail |
+| --- | --- | --- |
+| PASS | Archive index | 27 posts |
+| PASS | Archive post files | 27 files |
+| PASS | Imported images | 13 files in `public/uploads` |
+| PASS | Local PDFs | 11 files, 547 MB total, largest 453 MB |
+| PASS | PDF links in posts | 11 links |
+| PASS | GitHub media | 0 editor images |
+
+### Worker config
+
+| Result | Check |
+| --- | --- |
+| PASS | Worker name, entry, assets binding |
+| PASS | D1 database and database id |
+| PASS | GitHub owner, repo and branch |
+| PASS | PDF base |
+| PASS | Token is not in `wrangler.jsonc` |
+| WARN | Custom domain not attached |
+
+### Git and privacy
+
+| Result | Check | Detail |
+| --- | --- | --- |
+| PASS | Private paths not tracked | `tmp`, `.dev.vars` and `.wrangler` are not in Git |
+| PASS | `.dev.vars` is ignored | |
+| WARN | Uncommitted files | The change and this folder are not committed yet |
+| PASS | Git remote | `github.com/bhayushki/bhayushki-blog` |
+| PASS | Personal email scan | No personal email in public content, source or docs |
+| PASS | Pre-deploy backup | `bhayushki-blog-2026-12-10.sql` |
+| PASS | `CLOUDFLARE_API_TOKEN` is set | value not shown |
+| PASS | `CLOUDFLARE_ACCOUNT_ID` is set | value not shown |
+| PASS | `GITHUB_TOKEN` is set | value not shown |
+
+### Local build checks
+
+| Result | Check | Detail |
+| --- | --- | --- |
+| PASS | Typecheck | `tsc --noEmit`, no errors |
+| PASS | Tests | 11 pass, 1 skip, 0 fail, 42 `expect()` calls, 12 tests in 3 files |
+| PASS | Build | 37 server modules and 2,627 client modules transformed |
+| PASS | Worker dry run | no upload, 129.71 KiB / 35.96 KiB gzip |
+
+The build gave these files:
+
+```
+dist/blog/index.js                       132.82 kB │ gzip: 36.98 kB
+dist/client/index.html                     2.06 kB │ gzip:  0.91 kB
+dist/client/assets/index-*.css            62.46 kB │ gzip: 12.54 kB
+dist/client/assets/index-*.js            540.88 kB │ gzip: 171.25 kB
+```
+
+The build prints one warning: the client chunk is more than 500 kB. That
+warning was there before this change and did not fail the build.
+
+The skipped test is the live GitHub image test. It runs only with
+`bun run test:github:image`, and the preflight does not set that flag.
+
+### Read-only remote checks
+
+| Result | Check | Detail |
+| --- | --- | --- |
+| PASS | GitHub repository | `bhayushki/bhayushki-blog` |
+| PASS | GitHub token can push | |
+| PASS | PDF release | 11 assets |
+| PASS | Cloudflare token active | |
+| PASS | Remote D1 visible | `bhayushki-blog` |
+| PASS | Domain zone active | `bhayushki.dpdns.org` |
+| PASS | Worker not deployed yet | first deploy is still pending |
+| WARN | Root DNS | no A/AAAA record yet; the custom domain attach makes it |
+| WARN | Custom domain | not attached; attach it after the owner password |
+
+### Warnings that wait for deploy day
+
+These are expected before the first deploy. They are not faults in this change.
+
+| Warning | Why it is open |
+| --- | --- |
+| Owner password | set it right after the first deploy |
+| Custom domain | attach it after the owner password |
+| Root DNS | the domain attach makes the record |
+| Zoho Mail | deferred until after deployment |
+| 36-hour soak test | not run yet |
+| Worker secret | check `GITHUB_TOKEN` with `bunx wrangler secret list` |
+| Uncommitted files | this change is not committed yet |
+| Custom domain config | not in `wrangler.jsonc` yet |
+
+## 6. What was and was not checked
+
+Checked:
+
+- The page at 390 px: one chip row, no sideways page scroll.
+- 820 px and 1440 px: the old wrap, no change.
+- The chip row scrolls, and the cut chip shows that more tags are there.
+- Typecheck, tests, build and the dry run.
+
+Not checked:
+
+- A real phone. The browser ran at a 390 px viewport only.
+- Safari and other phone browsers.
+- Signed-in owner screens. There is no owner account on this machine.
+- The live site. It is not deployed.
+
+## 7. How to repeat
+
+```bash
+bun run dev                     # start the site on port 3000
+bun run deploy:preflight        # every check above, no deploy
+bun run typecheck               # types only
+bun test tests                  # tests only
+```
+
+## 8. Addendum, 2026-12-11: custom domain in the config
+
+After the chip work, the owner asked for the custom domain in the repository
+config. This was done:
+
+- `wrangler.jsonc` now has `"routes": [{ "pattern": "bhayushki.dpdns.org", "custom_domain": true }]`.
+- `DOCUMENTATION.md` and `DEPLOYMENT.md` now describe the route and the order
+  of the first deploy.
+- The preflight ran again: **35 passed, 8 warnings, 0 failed**. The config
+  warning now reads "Custom domain config — present; check the ordered
+  rollout". The full output is in `deploy-preflight-domain.log`.
+
+The domain was **not** attached. These read-only checks show why:
+
+- Under Cloudflare, `GET /workers/scripts/blog` returns 404 "This Worker does
+  not exist on your account". A custom domain needs a Worker.
+- `GET /workers/domains` returns 0 custom domains.
+- The remote D1 `admins` table has five rows. Every `password` value is empty,
+  so the production owner password is **not** set.
+- `https://bhayushki.dpdns.org/` does not answer, and the root has no A or AAAA
+  record.
+
+The runbook rule still applies: set the owner password before the domain is
+public. So the domain route stays in the config, and the first deploy must
+skip it until the password is set. No DNS record was made.

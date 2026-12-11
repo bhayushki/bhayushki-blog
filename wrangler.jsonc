@@ -9,6 +9,10 @@
     "run_worker_first": true
   },
   "observability": { "enabled": true },
+  // The public address. A deploy attaches this custom domain and creates the
+  // root DNS record. Comment this block out for the first workers.dev deploy,
+  // so the owner password is set before the domain is public (DEPLOYMENT.md).
+  "routes": [{ "pattern": "bhayushki.dpdns.org", "custom_domain": true }],
   "d1_databases": [
     {
       "binding": "DB",

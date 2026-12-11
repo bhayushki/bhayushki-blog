@@ -13,7 +13,7 @@ Related: [DOCUMENTATION.md](DOCUMENTATION.md), [MIGRATION.md](MIGRATION.md), [RE
 - Set the owner password before the public custom domain is attached.
 - The remote D1 database already exists and has the 27 posts. Do not create or reseed it.
 - Keep the private D1 backup out of git and chat.
-- The first deploy goes to `workers.dev`. The custom domain comes later.
+- The first deploy goes to `workers.dev`. The custom domain is in `wrangler.jsonc`, but its `routes` block stays commented out until the owner password is set.
 
 ## 2. What is ready
 
@@ -103,7 +103,7 @@ Do not run `wrangler login` in a headless shell. It needs a browser.
 
 ## 7. First deploy to workers.dev only
 
-Do not add the custom domain yet. The setup page must be locked first.
+`wrangler.jsonc` now has the `routes` block for `bhayushki.dpdns.org`. A plain deploy attaches the domain at once, and the setup page would be public at the same time. Comment out the `routes` block for this first deploy, then restore it in section 11. The setup page must be locked first.
 
 ```bash
 bun run build
@@ -174,11 +174,20 @@ Do not save that password in a shell history or a file. The interactive `signin`
 
 Do this only after the owner password is set and the console checks pass.
 
+The `routes` block in `wrangler.jsonc` holds the custom domain. Remove the comment around it, then deploy again:
+
+```bash
+bunx wrangler deploy
+```
+
+Wrangler attaches `bhayushki.dpdns.org`, creates the root DNS record and asks Cloudflare for the certificate. You can also attach it in the dashboard:
+
 1. Open Cloudflare Dashboard → Workers & Pages → `blog`.
 2. Open Settings → Domains & Routes.
 3. Add the custom domain `bhayushki.dpdns.org`.
 4. Let Cloudflare create the DNS record and the certificate.
-5. Check the DNS:
+
+Then check the DNS:
 
 ```bash
 dig +short bhayushki.dpdns.org
@@ -252,6 +261,7 @@ The 36-hour soak test was not run. The environment limits commands to five minut
 - [ ] Owner password set and setup page closed.
 - [ ] Worker `GITHUB_TOKEN` secret set and listed.
 - [ ] Owner console health, posts and team checks pass.
+- [ ] `routes` block in `wrangler.jsonc` uncommented for the attach.
 - [ ] Custom domain attached and HTTPS works.
 - [ ] Public route, API, RSS, sitemap and 404 checks pass.
 - [ ] Mobile, desktop, search, theme and reading progress checks pass.

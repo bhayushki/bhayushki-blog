@@ -55,11 +55,17 @@ export function Listing() {
       </div>
 
       <div className="mt-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-start gap-3">
+        <div className="flex min-w-0 items-start gap-3">
           <SlidersHorizontal className="mt-3 size-4 shrink-0 text-muted" aria-hidden />
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by tag">
+          {/* One swipeable row on phones so the tags do not push the posts
+              down; from sm up the chips wrap as before. */}
+          <div
+            className="no-scrollbar -mr-4 flex min-w-0 flex-1 snap-x gap-2 overflow-x-auto pr-4 sm:mr-0 sm:flex-wrap sm:overflow-visible sm:pr-0"
+            role="group"
+            aria-label="Filter by tag"
+          >
             {allTags(posts).map((t) => (
-              <Chip key={t} active={tags.includes(t)} onClick={() => toggleTag(t)} className="h-10 px-3.5 text-[13.5px]">
+              <Chip key={t} active={tags.includes(t)} onClick={() => toggleTag(t)} className="h-10 shrink-0 snap-start px-3.5 text-[13.5px]">
                 {t}
                 {tags.includes(t) && <X className="-mr-1 size-3.5" aria-hidden />}
               </Chip>
