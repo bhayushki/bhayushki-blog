@@ -165,6 +165,8 @@ async function requireAdmin(c: Context<{ Bindings: Env }>): Promise<AdminRow | n
 app.get('/api/team', async (c) => {
   const admin = await requireAdmin(c)
   if (!admin) return c.json({ error: 'Sign in first.' }, 401)
+  // Owner-only: other admins must not see the account list.
+  if (admin.role !== 'owner') return c.json({ error: 'Only the owner can see the team.' }, 403)
   const admins = await allAdmins(c.env.DB!)
   return c.json({ admins: admins.map(publicAdmin) })
 })
@@ -173,6 +175,10 @@ app.patch('/api/team/:id', async (c) => {
   const admin = await requireAdmin(c)
   if (!admin) return c.json({ error: 'Sign in first.' }, 401)
   const id = c.req.param('id')
+  // Owner-only for other accounts. An admin may still edit their own account.
+  if (admin.role !== 'owner' && admin.id !== id) {
+    return c.json({ error: 'Only the owner can edit another account.' }, 403)
+  }
   const admins = await allAdmins(c.env.DB!)
   const target = admins.find((a) => a.id === id)
   if (!target) return c.json({ error: 'That account does not exist.' }, 404)
@@ -200,7 +206,10 @@ app.patch('/api/team/:id', async (c) => {
   }
 
   await c.env.DB!.prepare('UPDATE admins SET username = ?, email = ?, password = ? WHERE id = ?').bind(username, email, password, id).run()
-  return c.json({ admins: (await allAdmins(c.env.DB!)).map(publicAdmin) })
+  const list = await allAdmins(c.env.DB!)
+  const saved = list.find((a) => a.id === id)!
+  // Only the owner gets the full list back; a self-edit returns one account.
+  return c.json(admin.role === 'owner' ? { admin: publicAdmin(saved), admins: list.map(publicAdmin) } : { admin: publicAdmin(saved) })
 })
 
 function validPost(value: unknown): value is Post {

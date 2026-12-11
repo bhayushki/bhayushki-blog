@@ -69,13 +69,12 @@ The repository does not contain a personal email address. The owner address
 starts as `owner@example.invalid`; after the first sign-in, open the Team tab
 and set a real address.
 
-The first visit to `/admin` sets the owner password. After that, an admin can
-set an email, a username and a password for slots 2–5 in the Team tab. All five
-accounts have the same rights: publish, edit, delete, manage the team.
+The first visit to `/admin` sets the owner password. After that, the owner can
+set an email, a username and a password for slots 2–5 in the Team tab. Only the
+owner can see or edit the team. Other admins can publish, edit and delete posts.
 
-The Python owner console (`scripts/owner_chat.py`) is stricter: team, publish,
-delete and deploy stop unless the account has the owner role. The five web
-admins keep the site's normal publishing rights.
+The Python owner console (`scripts/owner_chat.py`) is also owner-only: team,
+publish, delete and deploy stop unless the account has the owner role.
 
 Passwords use PBKDF2-SHA-256 with a random salt. Only a hash is stored. A
 session is an HttpOnly cookie that lasts 30 days.

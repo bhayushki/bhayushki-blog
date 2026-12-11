@@ -365,3 +365,31 @@ password is a PASS. The raw log is `deploy-preflight-owner.log`.
 
 The earlier policy run (36 passed, 6 warnings) is in
 `deploy-preflight-final.log`.
+
+## 11. Owner-only team and public links, 2026-12-11
+
+Any signed-in admin could list and edit every account, including the owner.
+The team API and the desk are now owner-only.
+
+- `GET /api/team`: 403 for a non-owner ("Only the owner can see the team.").
+- `PATCH /api/team/:id`: 403 for a non-owner who edits another account. An
+  admin can still edit their own account; the reply then holds only that
+  account, not the list.
+- The Team tab is hidden from non-owners, and the panel renders only for the
+  owner.
+- The public footer no longer links to `/admin`. The route still shows the
+  sign-in form for a direct visit. `/admin` is not in the sitemap.
+
+Tested on the local site with two accounts:
+
+| Check | Result |
+| --- | --- |
+| Owner creates admin 2 | 200, full list |
+| Admin 2 reads the team | 403 |
+| Admin 2 edits the owner | 403 |
+| Admin 2 edits self | 200, one account, no list |
+| Owner reads the team | 200, 5 rows |
+| Typecheck, build, tests | pass; 11 pass, 1 skip, 0 fail |
+
+The test account, its password and its sessions were removed from the local
+database after the run. The owner row did not change.

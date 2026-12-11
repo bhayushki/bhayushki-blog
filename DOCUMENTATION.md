@@ -125,7 +125,7 @@ Security:
 - `--self-test` checks health and posts. If `OWNER_PASSWORD` is set, it also checks owner sign-in and the team list.
 - The console can print admin email addresses after owner sign-in. It is a local owner tool.
 
-The site’s five web admin slots keep their normal rights: publish, edit, delete and manage the team. The stricter owner-only rule applies to the Python console.
+The site’s admin slots can publish, edit and delete posts. Only the owner can see or edit the other slots. The same owner-only rule applies to the Python console.
 
 ### Secrets
 
@@ -246,6 +246,8 @@ The preflight proves read access. The deploy on 2026-12-11 proved write access f
 | 2026-12-11 | Health | `{"ok":true,"db":true,"github":true}` on the domain |
 | 2026-12-11 | Deployment preflight | 36 pass, 7 warnings, 0 fail |
 | 2026-12-11 | Owner password check | The preflight reads the remote admins table with a SELECT; PASS, setup page closed |
+| 2026-12-11 | Owner-only team | Admin 2 read `/api/team`: 403. Admin 2 edited the owner: 403. Admin 2 edited self: 200, no list. Owner read the team: 200, 5 rows |
+| 2026-12-11 | Public admin links | Removed from the footer. `/admin` is not in the sitemap |
 | 2026-12-11 | Bot challenge | Non-browser requests from a data-centre address get the Cloudflare challenge (403); browsers load the site |
 | Earlier | Live GitHub binary test | 1x1 PNG committed to a temp branch, read back byte-identical, branch deleted |
 

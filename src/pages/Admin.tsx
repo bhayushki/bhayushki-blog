@@ -16,7 +16,8 @@ import { useUi } from '../lib/ui'
 
   The first visit sets the password for the seeded owner account, "Admin".
   After that, admins sign in with an email or username. Every account can
-  publish, edit and delete posts and manage the five team slots.
+  publish, edit and delete posts. Only the owner can see and edit the team
+  slots.
 */
 const fieldCls =
   'min-h-[132px] w-full rounded-control border border-line-strong bg-elevated px-4 py-3 font-mono text-[14px] leading-[1.7] text-ink transition-[border-color,box-shadow] duration-200 outline-none placeholder:text-faint focus:border-accent focus:shadow-[0_0_0_4px_color-mix(in_oklab,var(--accent)_18%,transparent)]'
@@ -194,6 +195,7 @@ function LoginForm({ onAuthed }: { onAuthed: (admin: PublicAdmin) => void }) {
 // Desk
 // ---------------------------------------------------------------------------
 function Dashboard({ admin, onSignedOut }: { admin: PublicAdmin; onSignedOut: () => void }) {
+  const isOwner = admin.role === 'owner'
   const [tab, setTab] = useState<'posts' | 'team'>('posts')
   const [editing, setEditing] = useState<Post | 'new' | null>(null)
   const { posts, refresh } = usePostsState()
@@ -224,10 +226,13 @@ function Dashboard({ admin, onSignedOut }: { admin: PublicAdmin; onSignedOut: ()
 
       {!editing && (
         <div className="mt-7 flex gap-1 border-b border-line">
-          {[
-            ['posts', 'Posts', <FileText key="f" className="size-4" />],
-            ['team', 'Team', <Users key="u" className="size-4" />],
-          ].map(([id, label, icon]) => (
+          {(isOwner
+            ? [
+                ['posts', 'Posts', <FileText key="f" className="size-4" />],
+                ['team', 'Team', <Users key="u" className="size-4" />],
+              ]
+            : [['posts', 'Posts', <FileText key="f" className="size-4" />]]
+          ).map(([id, label, icon]) => (
             <button
               key={id as string}
               type="button"
@@ -247,10 +252,10 @@ function Dashboard({ admin, onSignedOut }: { admin: PublicAdmin; onSignedOut: ()
       <div className="mt-7">
         {editing ? (
           <Editor post={editing} posts={posts} onClose={() => setEditing(null)} onSaved={refresh} />
-        ) : tab === 'posts' ? (
-          <PostsPanel posts={posts} onNew={() => setEditing('new')} onEdit={(p) => setEditing(p)} onChanged={refresh} />
-        ) : (
+        ) : tab === 'team' && isOwner ? (
           <TeamPanel me={admin} />
+        ) : (
+          <PostsPanel posts={posts} onNew={() => setEditing('new')} onEdit={(p) => setEditing(p)} onChanged={refresh} />
         )}
       </div>
     </div>
@@ -644,7 +649,7 @@ function TeamPanel({ me }: { me: PublicAdmin }) {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-[560px] text-[15px] leading-relaxed text-muted">
-          Five admin slots. Each active account has full access: it can publish posts and manage the team. Add the other four emails when you are ready.
+          Five admin slots. Only the owner can see and edit this list. Each active account can publish and edit posts. Add the other four emails when you are ready.
         </p>
         <Badge tone="accent">{active} of 5 active</Badge>
       </div>
@@ -660,7 +665,7 @@ function TeamPanel({ me }: { me: PublicAdmin }) {
           ))}
         </ul>
       )}
-      <p className="mt-4 text-[13px] leading-relaxed text-muted">Accounts are saved in the site database. There is no password reset email; an admin can set a new password here.</p>
+      <p className="mt-4 text-[13px] leading-relaxed text-muted">Accounts are saved in the site database. There is no password reset email. The owner sets a new password here.</p>
     </div>
   )
 }
@@ -681,7 +686,7 @@ function TeamRow({ account, me, onChange }: { account: PublicAdmin; me: PublicAd
     setError('')
     try {
       const r = await api.updateAdmin(account.id, { username: username.trim(), email: email.trim().toLowerCase() })
-      onChange(r.admins)
+      if (r.admins) onChange(r.admins)
       toast('Account saved')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save the account.')
@@ -696,7 +701,7 @@ function TeamRow({ account, me, onChange }: { account: PublicAdmin; me: PublicAd
     setError('')
     try {
       const r = await api.updateAdmin(account.id, { password: pw })
-      onChange(r.admins)
+      if (r.admins) onChange(r.admins)
       setPw('')
       setPwOpen(false)
       toast('Password saved')

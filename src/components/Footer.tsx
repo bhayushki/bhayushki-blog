@@ -11,7 +11,7 @@ export function Footer() {
   const cols = [
     { title: 'Topics', links: CATEGORIES.map((c) => ({ to: topicHref(c.id), label: c.label })) },
     { title: 'Explore', links: [{ to: '/blog', label: 'All posts' }, { to: '/saved', label: 'Saved posts' }, { to: '/authors/bhayushki', label: 'About the writer' }] },
-    { title: 'Site', links: [{ to: '/admin', label: 'Admin desk' }, { to: '/blog?sort=oldest', label: 'From the start' }] },
+    { title: 'Site', links: [{ to: '/blog?sort=oldest', label: 'From the start' }] },
   ]
   return (
     <footer className="site-footer mt-24 border-t border-line bg-surface">
@@ -51,9 +51,6 @@ export function Footer() {
           <a href="/sitemap.xml" className="inline-flex min-h-10 items-center hover:text-ink">
             Sitemap
           </a>
-          <Link to="/admin" className="inline-flex min-h-10 items-center hover:text-ink">
-            Admin
-          </Link>
         </span>
       </Container>
     </footer>

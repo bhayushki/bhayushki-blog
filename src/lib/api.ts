@@ -52,7 +52,7 @@ export const api = {
   signOut: () => request<{ ok: true }>('/api/sign-out', { method: 'POST' }),
   team: () => request<{ admins: PublicAdmin[] }>('/api/team'),
   updateAdmin: (id: string, patch: { username?: string; email?: string; password?: string }) =>
-    request<{ admins: PublicAdmin[] }>(`/api/team/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
+    request<{ admin: PublicAdmin; admins?: PublicAdmin[] }>(`/api/team/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
   savePost: (post: Post) =>
     request<{ post: Post; github?: GitHubSync }>('/api/admin/posts', { method: 'POST', body: JSON.stringify({ post }) }),
   uploadImage: (file: File) => {
