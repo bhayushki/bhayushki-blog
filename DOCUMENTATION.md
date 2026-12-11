@@ -251,6 +251,7 @@ The preflight proves read access. The deploy on 2026-12-11 proved write access f
 | 2026-12-11 | workers.dev deploy | Version `2c59296a`; `/`, `/blog`, `/admin` and `/api/health` return 200; `/api/team` 401 without a session; no footer admin link |
 | 2026-12-11 | Account panel | A non-owner sees Posts and Account only; profile and password changes work; sign-in with the new password works |
 | 2026-12-11 | Admin API tests | `tests/admin.test.ts`: owner-only team and edit rules, self-edit, and session cleanup after a password change all pass |
+| 2026-12-11 | Live deploy `4ffb2204` | A non-owner sees the Account tab; a password change keeps the current session and ends another; version preview addresses return 404 |
 | 2026-12-11 | Bot challenge | Non-browser requests from a data-centre address get the Cloudflare challenge (403); browsers load the site |
 | Earlier | Live GitHub binary test | 1x1 PNG committed to a temp branch, read back byte-identical, branch deleted |
 

@@ -465,3 +465,27 @@ panel and `preview_urls` reach the live site at the next deploy.
   - a self password change keeps the current session and ends the others;
   - the owner changing another password ends all sessions of that account.
 - Test run: 17 pass, 1 skip, 0 fail. Typecheck and build pass.
+
+## 15. Account panel live test, 2026-12-11
+
+Version `4ffb2204` is live on https://blog.bhayushki.workers.dev and
+https://bhayushki.dpdns.org.
+
+Preview URLs are off. Both version preview addresses (the short version id
+and the full id before `-blog`) returned 404 "There is nothing here yet".
+The deploy log has no preview URL line.
+
+Live test with a temporary second admin:
+
+| Check | Result |
+| --- | --- |
+| Owner signs in | Posts, Team, Account |
+| Non-owner signs in | Posts, Account. No Team |
+| Account panel | Profile and password cards show |
+| Change own password | "Password changed"; the current session stays signed in |
+| A second session for the same account | `/api/me` returns `admin: null` after the change |
+| Cleanup | Slot 2 is empty; all `admin-2` sessions are gone; old password fails with 401 |
+
+The temporary admin and the temporary owner session were removed from the
+live database after the run. The owner row did not change. The screenshot is
+`admin-account-live.png`.
