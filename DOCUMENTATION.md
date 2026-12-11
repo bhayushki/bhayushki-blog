@@ -1,10 +1,10 @@
 # Bhayushki Bachelani — project record
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 **Status:** The site runs locally and the main paths are tested. It is **not deployed**. The 2027 deployment is prepared, but no production change has been made.
 
-**Printable copy:** [DOCUMENTATION.pdf](DOCUMENTATION.pdf) is a snapshot generated from this file on 2026-12-10. This Markdown file is the source of truth. Regenerate the PDF after an update.
+**Printable copy:** [DOCUMENTATION.pdf](DOCUMENTATION.pdf) is a snapshot generated from this file on 2026-12-10. This Markdown file is the source of truth. Regenerate the PDF after an update (section 7).
 
 Related documents: [README.md](README.md), [MIGRATION.md](MIGRATION.md), [DEPLOYMENT.md](DEPLOYMENT.md).
 
@@ -19,7 +19,7 @@ Move `https://bhayushki.wordpress.com/` to a dark personal blog and keep the con
 | Public site | Not deployed. No Worker serves the domain yet. |
 | Local site | Works on `http://localhost:3000` with 27 posts. |
 | Domain | `bhayushki.dpdns.org` is a Cloudflare zone. Nameservers are `arvind.ns.cloudflare.com` and `chan.ns.cloudflare.com`. There is no A or AAAA record yet. |
-| Code | Public repository `bhayushki/bhayushki-blog`, MIT, branch `main`. The new console, preflight and docs are not committed yet. |
+| Code | Public repository `bhayushki/bhayushki-blog`, MIT, branch `main`. The console, preflight, docs and build fix are committed on `main`. |
 | Hosting | Cloudflare Workers and D1 are configured. The first Worker deploy has not run. |
 | Remote D1 | Database `bhayushki-blog` is visible. It holds the 27 posts, five admin slots, 11 PDF links and the media table. It has 0 editor media rows. |
 | Local D1 | 27 posts. The local owner setup is open again after testing. |
@@ -152,6 +152,17 @@ The current build produces:
 
 The Worker source map was a deployment blocker. `scripts/postbuild.mjs` deleted `.map` files while the generated Wrangler config asked to upload source maps. The dry run failed with “Invalid source map path.” The postbuild step now keeps source maps. The build and the no-upload dry run pass.
 
+### Printable copy
+
+`DOCUMENTATION.pdf` is a print of this file. The Markdown file stays the source of truth. To rebuild the PDF:
+
+1. Run `python3 scripts/render-documentation.py`. It uses the Python standard library only and writes `tmp/documentation.html`. The `tmp` folder is not tracked, so the script creates it.
+2. Open `tmp/documentation.html` in a browser and choose Print.
+3. Use A4 paper with background graphics and headers and footers on. Set the margins to 18 mm top and bottom, and 16 mm left and right.
+4. Save the file as `DOCUMENTATION.pdf` in the project root.
+
+The browser prints the page number in the footer. Check the contents page after a large edit; long sections can push it onto a second page.
+
 ### Wrangler
 
 `wrangler.jsonc` defines the Worker `blog`, the D1 binding `DB`, the assets binding `ASSETS`, and the GitHub and PDF variables. The Vite build writes `dist/blog/wrangler.json` and `dist/client`. Wrangler uses the redirected build configuration. The dry run reads 36 asset files and shows the D1 and variable bindings, then exits without uploading.
@@ -253,14 +264,14 @@ No R2 bucket is used. The PDFs are release assets because the largest is over Gi
 4. The Cloudflare token’s write permissions are not tested. The preflight proves read access only.
 5. The root domain has no DNS address. The custom domain attach creates it.
 6. The domain contact uses the owner’s personal address. Change it after Zoho Mail is ready.
-7. The new console, preflight, docs and build fix are uncommitted. Commit the intended files before deploy.
+7. The printable PDF is a snapshot from 2026-12-10. Rebuild it after a change to this file (section 7).
 8. The private D1 backup contains admin data. Keep it out of git and chat.
 9. The 36-hour test was not run. A shorter soak test is still useful before launch.
 10. There is no live user acceptance test with a real new post and a real image. The first real publish will be the production test.
 
 ## 11. Next steps
 
-1. Review and commit the intended files.
+1. Check that the working tree is clean and `main` matches this record.
 2. Run `bun run deploy:preflight` again after the commit.
 3. On the 2027 deploy date, make a fresh D1 export.
 4. Deploy to the `workers.dev` address only.
@@ -285,4 +296,5 @@ No R2 bucket is used. The PDFs are release assets because the largest is over Gi
 - `tests/` — API, GitHub and live binary tests.
 - `scripts/owner_chat.py` — owner-only console.
 - `scripts/deploy-preflight.mjs` — read-only deployment checks.
+- `scripts/render-documentation.py` — builds the printable HTML for `DOCUMENTATION.pdf`.
 - `wrangler.jsonc` — Worker, D1 and variable config.
