@@ -1,11 +1,12 @@
-# Pre-flight record: blog chip rows on phones
+# Pre-flight record: work after the 2026-12-10 documentation
 
 Date: 2026-12-11
 Branch: `freebuff/9dd60481499db30fb09d76aa`, based on `main` at `4bebf7f`
-Status: chip change committed on 2026-12-11; the site is live at https://bhayushki.dpdns.org (sections 8 and 9)
+Status: the chip change is committed; the site is live at https://bhayushki.dpdns.org. Sections 8 to 10 record the work after the 2026-12-10 snapshot.
 
-This folder holds the record of one change and every check result. The
-screenshots and the raw preflight log are in this folder too.
+This folder holds the record of every change and check after the 2026-12-10
+documentation snapshot. The screenshots and the raw preflight logs are in this
+folder too. `DOCUMENTATION.md` points here.
 
 ## 1. What was done
 
@@ -291,7 +292,8 @@ Check. This was not changed, because the owner did not ask for it.
 DNS check now passes. The remaining warnings are the pre-deploy reminders: the
 domain config note, the Worker already exists, the domain is already attached,
 the owner password, Zoho Mail, the soak test and the secret check. The raw log
-is `deploy-preflight-live.log`.
+is `deploy-preflight-live.log`. Section 10 records the later run after the soak
+reminder was removed.
 
 ### Not done
 
@@ -299,4 +301,54 @@ is `deploy-preflight-live.log`.
 - The owner console was not run against the domain; the bot challenge blocks
   non-browser clients from here.
 - No real post was published yet.
-- Zoho Mail and the 36-hour soak test are still open.
+- Zoho Mail is planned for mid-March 2027.
+
+## 10. Policy update, 2026-12-11
+
+The owner set three rules after the 2026-12-10 documentation.
+
+1. **Where the record lives.** Every change and check after the 2026-12-10
+   snapshot is recorded in this folder. `DOCUMENTATION.md` now says so.
+2. **Zoho Mail.** Deferred to mid-March 2027. The docs and the preflight
+   reminder now use that date.
+3. **36-hour soak test.** This project will not run it. It is removed from the
+   preflight warnings, the known gaps, the next steps and the checklist.
+   `DEPLOYMENT.md` section 15 keeps it as advice for other developers, as the
+   owner asked.
+
+### GITHUB_TOKEN check
+
+- `bunx wrangler secret list` shows `GITHUB_TOKEN`, type `secret_text`. Nothing
+  was missing, so nothing was changed.
+- The live `/api/health` returns `"github": true`. The handler returns true
+  only when `GITHUB_TOKEN` is not empty (`src/worker/github.ts`).
+- The same token in the project environment can push to GitHub. The preflight
+  "GitHub token can push" check passes, and the commits in this folder went to
+  `main`.
+- What is not proven: a real publish from the site. That writes a public GitHub
+  commit and a post, so it waits for the owner. If the token lacks
+  Contents: Read and write, publish returns 503.
+
+### What the owner password reminder is
+
+The preflight prints this line on every run, after the first deploy too:
+
+```
+WARN  Owner password — set it immediately after the first deploy; the setup page is open until then
+```
+
+- It is a fixed line in `scripts/deploy-preflight.mjs`. It is not a test. The
+  preflight does not read the admin table or the live site, so it cannot see the
+  real state.
+- It means: on a new site, the first visitor to `/admin` can claim the owner
+  account. Set the password before the domain is public.
+- The real state on 2026-12-11: the remote `admins` slot 1 (role `owner`) has an
+  82-character password hash, and the live `/admin` shows "Admin sign in", not
+  the setup form. The setup page is closed.
+- It will keep appearing in the preflight until the script is changed. It is
+  not a fault.
+
+### Preflight after the policy change
+
+`bun run deploy:preflight` gives **36 passed, 6 warnings, 0 failed**. The soak
+reminder is gone. The raw log is `deploy-preflight-final.log`.

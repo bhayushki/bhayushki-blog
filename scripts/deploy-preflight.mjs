@@ -300,8 +300,7 @@ if (process.env.CLOUDFLARE_API_TOKEN && process.env.CLOUDFLARE_ACCOUNT_ID) {
 // Expected post-deploy work
 // ---------------------------------------------------------------------------
 warn('Owner password', 'set it immediately after the first deploy; the setup page is open until then')
-warn('Zoho Mail', 'deferred until after deployment')
-warn('36-hour soak test', 'not run; the 2026-12-10 checks were focused, not a soak test')
+warn('Zoho Mail', 'deferred to mid-March 2027')
 warn('Worker secret', 'verify GITHUB_TOKEN with: bunx wrangler secret list')
 
 const failures = results.filter((r) => r.status === 'FAIL')

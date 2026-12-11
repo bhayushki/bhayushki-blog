@@ -33,8 +33,7 @@ Related: [DOCUMENTATION.md](DOCUMENTATION.md), [MIGRATION.md](MIGRATION.md), [RE
 
 ## 3. What is not ready
 
-- Zoho Mail and the domain contact address.
-- The 36-hour soak test.
+- Zoho Mail and the domain contact address. Planned for mid-March 2027.
 - A real post on the live site. The first publish is the production test.
 - The owner console checks on the live domain. The bot challenge blocked them from this machine.
 
@@ -49,7 +48,7 @@ bun run deploy:preflight
 
 Result before the launch on 2026-12-10: 35 passed, 8 warnings, 0 failed.
 
-Result after the launch on 2026-12-11: 36 passed, 7 warnings, 0 failed. The warnings are reminders: the config note, the Worker and domain already exist, the owner password, Zoho Mail, the soak test and the secret.
+Result after the launch on 2026-12-11: 36 passed, 6 warnings, 0 failed. The warnings are reminders: the config note, the Worker and domain already exist, the owner password, Zoho Mail and the secret.
 
 The preflight runs typecheck, tests, build and a Wrangler dry run. The dry run reads the built assets and exits before upload. It also makes read-only calls to GitHub and Cloudflare.
 
@@ -247,7 +246,7 @@ The custom domain DNS change is the slowest step to undo. Do it last.
 
 ## 14. Zoho Mail and the domain contact
 
-After the site is live:
+Planned for mid-March 2027. The steps:
 
 1. Create the free Zoho Mail account for five inboxes.
 2. Add the Zoho DNS records in Cloudflare.
@@ -258,9 +257,11 @@ After the site is live:
 
 The domain certificate ends on 2027-12-10. Renew the domain before that date.
 
-## 15. 36-hour test
+## 15. 36-hour test (advice for other developers)
 
-The 36-hour soak test was not run. The environment limits commands to five minutes and work is turn-based. The owner can still ask for a shorter timed soak test on the live site. Do not claim a 36-hour test unless it actually runs.
+This project does not plan to run a 36-hour soak test. The owner set it aside on 2026-12-11, and the preflight no longer reminds you about it.
+
+For other teams, the advice still holds. A long soak test can find memory, session and cache problems that short checks miss. This environment limits commands to five minutes, and work is turn-based, so the checks in this runbook are a focused pass, not a soak test. Do not claim a 36-hour test unless it actually runs.
 
 ## 16. Checklist
 
@@ -279,7 +280,6 @@ The 36-hour soak test was not run. The environment limits commands to five minut
 - [x] Public route, API, RSS, sitemap and 404 checks pass.
 - [ ] Mobile, desktop, search, theme and reading progress checks on the live domain. Not repeated.
 - [x] No private email in public content.
-- [ ] Zoho Mail and the domain contact address updated.
-- [ ] Longer soak test completed if requested.
+- [ ] Zoho Mail and the domain contact address updated. Planned for mid-March 2027.
 
-Every deploy step ran on 2026-12-11. The site is live at https://bhayushki.dpdns.org. Zoho Mail and the soak test are still open.
+Every deploy step ran on 2026-12-11. The site is live at https://bhayushki.dpdns.org. Zoho Mail (mid-March 2027) is still open.

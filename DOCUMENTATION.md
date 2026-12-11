@@ -6,11 +6,13 @@ Last updated: 2026-12-11
 
 **Printable copy:** [DOCUMENTATION.pdf](DOCUMENTATION.pdf) is a snapshot generated from this file on 2026-12-10. This Markdown file is the source of truth. Regenerate the PDF after an update (section 7).
 
+**Recent work:** Every change and check after the 2026-12-10 snapshot is recorded in [Pre-flight/README.md](Pre-flight/README.md).
+
 Related documents: [README.md](README.md), [MIGRATION.md](MIGRATION.md), [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## 1. Goal and rules
 
-Move `https://bhayushki.wordpress.com/` to a dark personal blog and keep the content. The project must stay free, with no card and no paid tier. The code is open source on GitHub. The new domain is `bhayushki.dpdns.org`. Zoho Mail is planned later for five free inboxes. The owner console is owner-only. The site went live on 2026-12-11.
+Move `https://bhayushki.wordpress.com/` to a dark personal blog and keep the content. The project must stay free, with no card and no paid tier. The code is open source on GitHub. The new domain is `bhayushki.dpdns.org`. Zoho Mail is planned for mid-March 2027 for five free inboxes. The owner console is owner-only. The site went live on 2026-12-11.
 
 ## 2. Current state
 
@@ -27,8 +29,8 @@ Move `https://bhayushki.wordpress.com/` to a dark personal blog and keep the con
 | PDFs | 11 PDFs, about 547 MB in total. The largest is about 453 MB. All 11 are release assets in the `pdfs` release. |
 | Owner console | `scripts/owner_chat.py` is tested against the local API. It is not an AI model. |
 | Build | Typecheck, tests, build and Wrangler dry run pass. The dry run uploads nothing. |
-| Preflight | 36 checks pass, 7 warnings, 0 failures after the launch. The warnings are reminders that the preflight is a pre-deploy tool. |
-| Deployment | Live since 2026-12-11. The owner password is set, the custom domain is attached and the `GITHUB_TOKEN` secret is set. Zoho Mail comes later. |
+| Preflight | 36 checks pass, 6 warnings, 0 failures after the launch. The warnings are reminders that the preflight is a pre-deploy tool. |
+| Deployment | Live since 2026-12-11. The owner password is set, the custom domain is attached and the `GITHUB_TOKEN` secret is set. Zoho Mail is planned for mid-March 2027. |
 
 ## 3. Architecture
 
@@ -134,7 +136,7 @@ The site’s five web admin slots keep their normal rights: publish, edit, delet
 
 ### Privacy and domain risks
 
-- The DigitalPlat domain contact uses the owner’s personal address. Change it to the planned `owner@bhayushki.dpdns.org` mailbox after Zoho Mail is ready.
+- The DigitalPlat domain contact uses the owner’s personal address. Change it to the planned `owner@bhayushki.dpdns.org` mailbox after Zoho Mail is ready in mid-March 2027.
 - Do not put personal email addresses in posts, public code or public docs.
 - The private D1 backup contains admin data. Do not commit it or share it.
 - The domain has a root A/AAAA record, made by the custom domain attach. The certificate is issued.
@@ -176,7 +178,7 @@ The browser prints the page number in the footer. Check the contents page after 
 - Git and privacy checks: no tracked private paths, `.dev.vars` ignored, no personal email in public files.
 - Local checks: typecheck, tests, build and Wrangler dry run.
 - Read-only remote checks: GitHub repository, push permission, PDF release, Cloudflare token, D1, zone, root DNS, Worker name and custom domain.
-- Post-deploy reminders: owner password, Zoho Mail, 36-hour test and Worker secret.
+- Post-deploy reminders: owner password, Zoho Mail and Worker secret.
 
 The result on 2026-12-10, before the launch: **35 passed, 8 warnings, 0 failed**. The warnings were:
 
@@ -185,15 +187,15 @@ The result on 2026-12-10, before the launch: **35 passed, 8 warnings, 0 failed**
 3. The root domain had no A or AAAA record.
 4. The custom domain was not attached.
 5. The owner password is not set on the production Worker.
-6. Zoho Mail is deferred.
-7. The 36-hour soak test was not run.
+6. Zoho Mail is deferred to mid-March 2027.
+7. The 36-hour soak test was not run. The project does not plan to run it; DEPLOYMENT.md section 15 keeps the advice for other developers.
 8. The Worker `GITHUB_TOKEN` secret must be verified after the first deploy.
 
 No deployment ran. `wrangler deploy --dry-run` exits before upload.
 
 On 2026-12-11 the custom domain `bhayushki.dpdns.org` was added to `wrangler.jsonc`. The first warning then read: "Custom domain config — present; check the ordered rollout".
 
-After the launch on 2026-12-11, the same command gives **36 passed, 7 warnings, 0 failed**. The root DNS check now passes. The seven warnings are reminders: the domain config note, the Worker already exists, the domain is already attached, the owner password, Zoho Mail, the soak test and the secret check.
+After the launch on 2026-12-11, the same command gives **36 passed, 6 warnings, 0 failed**. The root DNS check now passes. The six warnings are reminders: the domain config note, the Worker already exists, the domain is already attached, the owner password, Zoho Mail and the secret check.
 
 ### Remote checks
 
@@ -248,11 +250,11 @@ The preflight proves read access. The deploy on 2026-12-11 proved write access f
 
 ### Not tested
 
-- A literal 36-hour soak test. The environment limits commands to five minutes, and work is turn-based. The checks above are a focused pass, not a soak test.
+- A 36-hour soak test. This project does not plan to run one. DEPLOYMENT.md section 15 keeps the advice for other developers.
 - The owner console against the live domain. Non-browser requests from this machine get the Cloudflare bot challenge (403).
 - A live publish with a GitHub token. The earlier binary test covers the GitHub path; the local fail-closed path is tested.
 - The owner password value. The owner set it; it is not in this record.
-- Zoho Mail.
+- Zoho Mail (planned for mid-March 2027).
 - Full use of all five admin accounts.
 - Load and stress behavior.
 - A frame-rate profile. The motion code uses the existing eased 0.22 to 0.9 second transitions. Reduced motion was checked. No frames-per-second measurement was made.
@@ -265,29 +267,27 @@ Everything is on a free tier and no card is used.
 - Cloudflare D1 free plan: 500 MB per database and 2 MB per row.
 - GitHub free public repository, archive and release.
 - DigitalPlat free domain.
-- Zoho Mail free plan for five inboxes, planned after deployment.
+- Zoho Mail free plan for five inboxes, planned for mid-March 2027.
 
 No R2 bucket is used. The PDFs are release assets because the largest is over GitHub’s 100 MB git file limit.
 
 ## 10. Known gaps and risks
 
 1. Non-browser clients from a data-centre address get the Cloudflare bot challenge (403). Browsers pass it. If a feed reader or the owner console fails, add an allow rule or turn off Browser Integrity Check.
-2. Zoho Mail is not set up, and the domain contact still uses the owner’s personal address.
+2. Zoho Mail is not set up, and the domain contact still uses the owner’s personal address. Zoho Mail is planned for mid-March 2027.
 3. The printable PDF is a 2026-12-10 snapshot. Rebuild it when a print browser is available (section 7).
 4. The private D1 backup contains admin data. Keep it out of git and chat.
-5. The 36-hour soak test was not run. A shorter soak test is still useful.
-6. No real post has been published on the live site yet. The first publish is the production test.
-7. `workers.dev` is disabled for this Worker. The custom domain is the only address.
-8. The domain certificate ends on 2027-12-10. Renew the domain before that date.
+5. No real post has been published on the live site yet. The first publish is the production test.
+6. `workers.dev` is disabled for this Worker. The custom domain is the only address.
+7. The domain certificate ends on 2027-12-10. Renew the domain before that date.
 
 ## 11. Next steps
 
-1. Set up Zoho Mail and change the domain contact address.
+1. Set up Zoho Mail in mid-March 2027 and change the domain contact address.
 2. Run the owner console against https://bhayushki.dpdns.org. If the challenge blocks it, allow the client or turn off Browser Integrity Check.
 3. Publish one real post. Check the GitHub commit, the post and its image.
 4. Rebuild `DOCUMENTATION.pdf` from this file (section 7).
-5. Run a longer soak test if the owner wants one.
-6. Renew the domain before 2027-12-10.
+5. Renew the domain before 2027-12-10.
 
 ## 12. File map
 
