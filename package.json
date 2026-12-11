@@ -13,7 +13,9 @@
     "db:create": "wrangler d1 create bhayushki-blog",
     "db:seed": "wrangler d1 execute bhayushki-blog --local --file=migrations/0001_init.sql && wrangler d1 execute bhayushki-blog --local --file=migrations/0002_seed.sql",
     "db:migrate": "wrangler d1 migrations apply bhayushki-blog --remote",
-    "github:export": "bun scripts/export-github.mjs"
+    "github:export": "bun scripts/export-github.mjs",
+    "deploy:preflight": "bun scripts/deploy-preflight.mjs",
+    "deploy:dry-run": "bun run build && bunx wrangler deploy --dry-run"
   },
   "dependencies": {
     "hono": "^4.13.0",

@@ -1,0 +1,5 @@
+# Copy this file to .dev.vars for local development. Do not commit .dev.vars.
+# The Worker uses this token for local publishing only. In production, set it
+# as a Worker secret:
+#   bunx wrangler secret put GITHUB_TOKEN
+GITHUB_TOKEN=
