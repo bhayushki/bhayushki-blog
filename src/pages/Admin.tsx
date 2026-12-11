@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, Database, FileText, ImagePlus, Loader2, Lock, LogOut, Pencil, Plus, ShieldCheck, Trash2, Upload, Users } from 'lucide-react'
+import { ArrowLeft, Check, Database, FileText, ImagePlus, Loader2, Lock, LogOut, Pencil, Plus, ShieldCheck, Trash2, Upload, UserRound, Users } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type FormEvent, type TextareaHTMLAttributes } from 'react'
 import { Link } from 'react-router'
 
@@ -56,7 +56,11 @@ export function Admin() {
         ) : !session.db ? (
           <NoDatabase />
         ) : session.admin ? (
-          <Dashboard admin={session.admin} onSignedOut={() => setSession((s) => ({ ...s, admin: null, setup: false }))} />
+          <Dashboard
+            admin={session.admin}
+            onSignedOut={() => setSession((s) => ({ ...s, admin: null, setup: false }))}
+            onAdminChange={(admin) => setSession((s) => ({ ...s, admin }))}
+          />
         ) : (
           <Gate setup={session.setup} onAuthed={(admin) => setSession((s) => ({ ...s, admin, setup: false }))} />
         )}
@@ -194,9 +198,9 @@ function LoginForm({ onAuthed }: { onAuthed: (admin: PublicAdmin) => void }) {
 // ---------------------------------------------------------------------------
 // Desk
 // ---------------------------------------------------------------------------
-function Dashboard({ admin, onSignedOut }: { admin: PublicAdmin; onSignedOut: () => void }) {
+function Dashboard({ admin, onSignedOut, onAdminChange }: { admin: PublicAdmin; onSignedOut: () => void; onAdminChange: (admin: PublicAdmin) => void }) {
   const isOwner = admin.role === 'owner'
-  const [tab, setTab] = useState<'posts' | 'team'>('posts')
+  const [tab, setTab] = useState<'posts' | 'team' | 'account'>('posts')
   const [editing, setEditing] = useState<Post | 'new' | null>(null)
   const { posts, refresh } = usePostsState()
   const { toast } = useUi()
@@ -230,8 +234,12 @@ function Dashboard({ admin, onSignedOut }: { admin: PublicAdmin; onSignedOut: ()
             ? [
                 ['posts', 'Posts', <FileText key="f" className="size-4" />],
                 ['team', 'Team', <Users key="u" className="size-4" />],
+                ['account', 'Account', <UserRound key="a" className="size-4" />],
               ]
-            : [['posts', 'Posts', <FileText key="f" className="size-4" />]]
+            : [
+                ['posts', 'Posts', <FileText key="f" className="size-4" />],
+                ['account', 'Account', <UserRound key="a" className="size-4" />],
+              ]
           ).map(([id, label, icon]) => (
             <button
               key={id as string}
@@ -254,6 +262,8 @@ function Dashboard({ admin, onSignedOut }: { admin: PublicAdmin; onSignedOut: ()
           <Editor post={editing} posts={posts} onClose={() => setEditing(null)} onSaved={refresh} />
         ) : tab === 'team' && isOwner ? (
           <TeamPanel me={admin} />
+        ) : tab === 'account' ? (
+          <AccountPanel me={admin} onSaved={onAdminChange} />
         ) : (
           <PostsPanel posts={posts} onNew={() => setEditing('new')} onEdit={(p) => setEditing(p)} onChanged={refresh} />
         )}
@@ -630,7 +640,146 @@ function Editor({ post, posts, onClose, onSaved }: { post: Post | 'new'; posts: 
 }
 
 // ---------------------------------------------------------------------------
-// Team
+// Account: every signed-in admin can change their own email and password.
+// ---------------------------------------------------------------------------
+function AccountPanel({ me, onSaved }: { me: PublicAdmin; onSaved: (admin: PublicAdmin) => void }) {
+  const { toast } = useUi()
+  const [username, setUsername] = useState(me.username)
+  const [email, setEmail] = useState(me.email)
+  const [profileBusy, setProfileBusy] = useState(false)
+  const [profileError, setProfileError] = useState('')
+  const [pw, setPw] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [pwBusy, setPwBusy] = useState(false)
+  const [pwError, setPwError] = useState('')
+  const dirty = username.trim() !== me.username || email.trim().toLowerCase() !== me.email
+
+  const saveProfile = async (e: FormEvent) => {
+    e.preventDefault()
+    setProfileBusy(true)
+    setProfileError('')
+    try {
+      const r = await api.updateAdmin(me.id, { username: username.trim(), email: email.trim().toLowerCase() })
+      onSaved(r.admin)
+      toast('Account saved')
+    } catch (err) {
+      setProfileError(err instanceof Error ? err.message : 'Could not save the account.')
+    } finally {
+      setProfileBusy(false)
+    }
+  }
+
+  const savePassword = async (e: FormEvent) => {
+    e.preventDefault()
+    if (pw !== confirm) {
+      setPwError('The two passwords do not match.')
+      return
+    }
+    setPwBusy(true)
+    setPwError('')
+    try {
+      const r = await api.updateAdmin(me.id, { password: pw })
+      onSaved(r.admin)
+      setPw('')
+      setConfirm('')
+      toast('Password changed')
+    } catch (err) {
+      setPwError(err instanceof Error ? err.message : 'Could not change the password.')
+    } finally {
+      setPwBusy(false)
+    }
+  }
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <form onSubmit={saveProfile} className="rounded-media bg-elevated p-5 ring-1 ring-line">
+        <h2 className="text-[20px] font-semibold tracking-[-0.01em]">Your profile</h2>
+        <p className="mt-1 text-[14px] leading-relaxed text-muted">The name and email you sign in with. Only you and the owner can see them.</p>
+        <div className="mt-4">
+          <Field label="Username">
+            {(ids) => (
+              <Input
+                {...ids}
+                value={username}
+                onChange={(e) => {
+                  setUsername(e.target.value)
+                  setProfileError('')
+                }}
+                placeholder="Your name"
+              />
+            )}
+          </Field>
+        </div>
+        <div className="mt-3">
+          <Field label="Email" hint="You need an email to sign in.">
+            {(ids) => (
+              <Input
+                {...ids}
+                type="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value)
+                  setProfileError('')
+                }}
+                placeholder="name@example.com"
+              />
+            )}
+          </Field>
+        </div>
+        {profileError && <p className="mt-3 text-[13.5px] font-medium text-danger">{profileError}</p>}
+        <Button type="submit" className="mt-4" loading={profileBusy} disabled={!dirty}>
+          Save profile
+        </Button>
+      </form>
+
+      <form onSubmit={savePassword} className="rounded-media bg-elevated p-5 ring-1 ring-line">
+        <h2 className="text-[20px] font-semibold tracking-[-0.01em]">Your password</h2>
+        <p className="mt-1 text-[14px] leading-relaxed text-muted">Use at least 8 characters. You stay signed in after the change.</p>
+        <div className="mt-4">
+          <Field label="New password">
+            {(ids) => (
+              <Input
+                {...ids}
+                type="password"
+                autoComplete="new-password"
+                value={pw}
+                onChange={(e) => {
+                  setPw(e.target.value)
+                  setPwError('')
+                }}
+                placeholder="At least 8 characters"
+              />
+            )}
+          </Field>
+        </div>
+        <div className="mt-3">
+          <Field label="Confirm new password">
+            {(ids) => (
+              <Input
+                {...ids}
+                type="password"
+                autoComplete="new-password"
+                value={confirm}
+                onChange={(e) => {
+                  setConfirm(e.target.value)
+                  setPwError('')
+                }}
+                placeholder="Type it again"
+              />
+            )}
+          </Field>
+        </div>
+        {pwError && <p className="mt-3 text-[13.5px] font-medium text-danger">{pwError}</p>}
+        <Button type="submit" className="mt-4" loading={pwBusy} disabled={pw.length < 8 || !confirm}>
+          Change password
+        </Button>
+      </form>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Team (owner only)
 // ---------------------------------------------------------------------------
 function TeamPanel({ me }: { me: PublicAdmin }) {
   const [admins, setAdmins] = useState<PublicAdmin[] | null>(null)

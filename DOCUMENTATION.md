@@ -167,7 +167,7 @@ The browser prints the page number in the footer. Check the contents page after 
 
 ### Wrangler
 
-`wrangler.jsonc` defines the Worker `blog`, the D1 binding `DB`, the assets binding `ASSETS`, the GitHub and PDF variables, and the custom domain `bhayushki.dpdns.org` as a route. Comment out the `routes` block for the first `workers.dev` deploy, so the owner password is set before the domain is public. The Vite build writes `dist/blog/wrangler.json` and `dist/client`. Wrangler uses the redirected build configuration. The dry run reads 36 asset files and shows the D1 and variable bindings, then exits without uploading.
+`wrangler.jsonc` defines the Worker `blog`, the D1 binding `DB`, the assets binding `ASSETS`, the GitHub and PDF variables, and the custom domain `bhayushki.dpdns.org` as a route. It sets `preview_urls` to false, so a deploy makes no public preview address for each version. Comment out the `routes` block for the first `workers.dev` deploy, so the owner password is set before the domain is public. The Vite build writes `dist/blog/wrangler.json` and `dist/client`. Wrangler uses the redirected build configuration. The dry run reads 36 asset files and shows the D1 and variable bindings, then exits without uploading.
 
 ### Preflight
 
@@ -249,6 +249,7 @@ The preflight proves read access. The deploy on 2026-12-11 proved write access f
 | 2026-12-11 | Owner-only team | Admin 2 read `/api/team`: 403. Admin 2 edited the owner: 403. Admin 2 edited self: 200, no list. Owner read the team: 200, 5 rows |
 | 2026-12-11 | Public admin links | Removed from the footer. `/admin` is not in the sitemap |
 | 2026-12-11 | workers.dev deploy | Version `2c59296a`; `/`, `/blog`, `/admin` and `/api/health` return 200; `/api/team` 401 without a session; no footer admin link |
+| 2026-12-11 | Account panel | A non-owner sees Posts and Account only; profile and password changes work; sign-in with the new password works |
 | 2026-12-11 | Bot challenge | Non-browser requests from a data-centre address get the Cloudflare challenge (403); browsers load the site |
 | Earlier | Live GitHub binary test | 1x1 PNG committed to a temp branch, read back byte-identical, branch deleted |
 

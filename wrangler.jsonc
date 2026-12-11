@@ -12,6 +12,8 @@
   // Keep the workers.dev address beside the custom domain. The owner uses it
   // to test a build before the domain is trusted with it.
   "workers_dev": true,
+  // No public preview address for each version.
+  "preview_urls": false,
   // The public address. A deploy attaches this custom domain and creates the
   // root DNS record. Comment this block out for the first workers.dev deploy,
   // so the owner password is set before the domain is public (DEPLOYMENT.md).

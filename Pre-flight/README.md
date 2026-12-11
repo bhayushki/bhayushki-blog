@@ -419,3 +419,32 @@ above was made on the workers.dev address.
 What is not proven on the live site: the 403 answers for a signed-in
 non-owner. That needs a second live admin account. The same rules passed on
 the local site with two accounts (section 11).
+
+## 13. Account panel and preview URLs, 2026-12-11
+
+The Team tab is owner-only, so an admin had no way to change their own email
+or password. Every signed-in admin now has an Account tab.
+
+- The tab shows "Your profile" (username and email) and "Your password" (new
+  password and confirm).
+- The panel calls `PATCH /api/team/:id` with the signed-in account's own id.
+  The server allows a self-edit and returns only that account.
+- The owner sees Posts, Team and Account. Other admins see Posts and Account.
+- `wrangler.jsonc` now sets `preview_urls: false`, so a deploy makes no public
+  preview address for each version. This applies at the next deploy.
+
+Test with a temporary second admin on the local site:
+
+| Check | Result |
+| --- | --- |
+| Tabs for a non-owner | Posts, Account. No Team |
+| Save profile | Username changed from Test Admin 2 to Test Admin 3; the header updated |
+| Change password | "Password changed" |
+| Sign out and back in with the new password | Works |
+| Typecheck, build, tests | pass; 11 pass, 1 skip, 0 fail |
+
+The screenshot is `admin-account-panel.png`. The test account, its password
+and its sessions were removed from the local database after the run.
+
+The live site still runs version `2c59296a`, which has no Account tab. The
+panel and `preview_urls` reach the live site at the next deploy.
